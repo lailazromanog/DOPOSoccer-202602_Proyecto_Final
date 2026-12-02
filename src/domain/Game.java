@@ -33,6 +33,8 @@ public class Game implements Serializable{
     // Constantes internas (fisica); solo las usa Game.
     private static final int PLAYER_GROUND = 348;
     private static final int BALL_GROUND = 374;
+    private static final int BAR_THICKNESS = 6;    // grosor del travesaño, igual al que se dibuja
+    private static final int BALL_DROP_Y = 100;    // altura desde la que cae el balon al centro despues de cada gol
     private static final double KICK_FORCE = 12;
     private static final double KICK_ANGLE = 0.3;
     private static final double KICK_REACH = 75; // para diferenciar la intencion de golpear al jugador y a la pelota
@@ -269,6 +271,9 @@ public class Game implements Serializable{
         //el balon avanza (se mueve con su gravedad y su friccion)
         ball.advance();
 
+        // el balon rebota en los travesaños de los dos arcos (no los atraviesa)
+        bounceOffCrossbars();
+
         // gol, si entra un tiro de poder el gol cuenta pero sin daño ni efecto
         checkGoal();
 
@@ -433,12 +438,25 @@ public class Game implements Serializable{
     }
 
     /**
-     * Detiene el balón y lo deja en el centro de la cancha, para
-     * reanudar el juego después de cada gol.
+     * Hace rebotar el balón contra los travesaños de los dos arcos. El
+     * travesaño izquierdo va desde el borde de la cancha hasta el poste
+     * izquierdo, y el derecho desde el poste derecho hasta el otro borde,
+     * ambos a la altura de la parte de arriba del arco.
+     */
+    private void bounceOffCrossbars() {
+        double top = GOAL_TOP - BAR_THICKNESS / 2.0;
+        double bottom = GOAL_TOP + BAR_THICKNESS / 2.0;
+        ball.bounceOffBar(0, top, LEFT_POST + BAR_THICKNESS / 2.0, bottom, BALL_DIAMETER);
+        ball.bounceOffBar(RIGHT_POST - BAR_THICKNESS / 2.0, top, WIDTH, bottom, BALL_DIAMETER);
+    }
+
+    /**
+     * Detiene el balón y lo deja arriba en el centro de la cancha, para
+     * que caiga desde ahí y se reanude el juego después de cada gol.
      */
     private void centerBall() {
         ball.setPositionX(WIDTH / 2.0 - BALL_DIAMETER / 2.0);
-        ball.setPositionY(BALL_GROUND);
+        ball.setPositionY(BALL_DROP_Y);
         ball.setVelocityX(0);
         ball.setVelocityY(0);
     }

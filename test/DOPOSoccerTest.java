@@ -546,4 +546,51 @@ public class DOPOSoccerTest {
     }
 
 
+
+    // El balon que cae sobre el travesaño rebota hacia arriba y no lo atraviesa
+    @Test
+    public void testBallBouncesOnTopOfCrossbar() {
+        Ball ball = new Ball();
+        ball.setPositionX(20);
+        ball.setPositionY(292 - 34 + 4);   // el balon ya se metio 4 px en el travesaño
+        ball.setVelocityY(6);              // va cayendo
+        assertTrue(ball.bounceOffBar(0, 292, 75, 298, 34));
+        assertTrue(ball.getVelocityY() < 0);
+        assertEquals(292 - 34, ball.getPositionY(), 0.01);
+    }
+
+    // El balon que sube desde dentro del arco choca con el travesaño por debajo
+    @Test
+    public void testBallBouncesUnderCrossbar() {
+        Ball ball = new Ball();
+        ball.setPositionX(20);
+        ball.setPositionY(296);
+        ball.setVelocityY(-8);
+        assertTrue(ball.bounceOffBar(0, 292, 75, 298, 34));
+        assertTrue(ball.getVelocityY() > 0);
+        assertEquals(298, ball.getPositionY(), 0.01);
+    }
+
+    // Un balon lejos del travesaño no se ve afectado
+    @Test
+    public void testBallFarFromCrossbarNotAffected() {
+        Ball ball = new Ball();
+        ball.setPositionX(300);
+        ball.setPositionY(200);
+        ball.setVelocityY(5);
+        assertFalse(ball.bounceOffBar(0, 292, 75, 298, 34));
+        assertEquals(5, ball.getVelocityY(), 0.01);
+    }
+
+    // Al empezar (y despues de cada gol) el balon cae desde arriba en el centro
+    @Test
+    public void testBallDropsFromCenter() throws Exception {
+        Game game = new Game("goals", 3, "Camerun", "Nigeria", "human", new Profile(), new Profile());
+        double startY = game.getBallY();
+        assertTrue(startY < 200);
+        for (int i = 0; i < 120; i++) {
+            game.update(0.016);
+        }
+        assertTrue(game.getBallY() > startY);
+    }
 }

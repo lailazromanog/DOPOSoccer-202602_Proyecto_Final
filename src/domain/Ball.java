@@ -125,6 +125,70 @@ public class Ball implements Serializable {
     }
     
     /**
+     * Hace rebotar el balón contra un travesaño, visto como un rectángulo
+     * delgado. Si el círculo del balón se mete en el rectángulo, lo saca
+     * por el lado más cercano y le invierte la velocidad en esa dirección
+     * (perdiendo un poco de fuerza, como en las paredes). Así el balón
+     * rebota encima del travesaño, por debajo de él o contra su punta.
+     * @param left borde izquierdo del travesaño
+     * @param top borde superior del travesaño
+     * @param right borde derecho del travesaño
+     * @param bottom borde inferior del travesaño
+     * @param diameter diámetro del balón
+     * @return verdadero si el balón tocó el travesaño, falso en caso contrario
+     */
+    public boolean bounceOffBar(double left, double top, double right, double bottom, int diameter){
+        double radius = diameter / 2.0;
+        double centerX = positionX + radius;
+        double centerY = positionY + radius;
+
+        // punto del travesaño mas cercano al centro del balon
+        double closestX = Math.max(left, Math.min(centerX, right));
+        double closestY = Math.max(top, Math.min(centerY, bottom));
+        double dx = centerX - closestX;
+        double dy = centerY - closestY;
+        double distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance >= radius) {
+            return false;   // no lo toca
+        }
+
+        double normalX;
+        double normalY;
+        if (distance > 0) {
+            normalX = dx / distance;
+            normalY = dy / distance;
+        } else {
+            // el centro quedo dentro del travesaño (balon muy rapido): se saca por donde venia
+            normalX = 0;
+            if (velocityY > 0) {
+                normalY = -1;
+            } else {
+                normalY = 1;
+            }
+            closestY = centerY;
+            if (normalY < 0) {
+                closestY = top;
+            } else {
+                closestY = bottom;
+            }
+            closestX = centerX;
+        }
+
+        // se saca el balon del travesaño
+        positionX = closestX + normalX * radius - radius;
+        positionY = closestY + normalY * radius - radius;
+
+        // rebote: se invierte la velocidad que iba hacia el travesaño
+        double towardBar = velocityX * normalX + velocityY * normalY;
+        if (towardBar < 0) {
+            velocityX -= (1 + WALL_BOUNCE) * towardBar * normalX;
+            velocityY -= (1 + WALL_BOUNCE) * towardBar * normalY;
+        }
+        straightFlight = false;   // un tiro de poder que pega en el travesaño vuelve al vuelo normal
+        return true;
+    }
+
+    /**
      * Rebote vertical, invierte la velocidad en Y, para el rebote del suelo y el techo
      */
     public void bounceY(){

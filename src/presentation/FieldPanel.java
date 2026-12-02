@@ -729,8 +729,25 @@ public class FieldPanel extends JPanel {
     private void drawPlayersInfo(Graphics g){
         int leftX = 125;
         int rightX = WIDTH - 125;
-        drawPlayerInfo(g, countryName(game.getLeftPlayerSprite()), game.getLeftPlayerPoints(), statsOf(1), leftX, true);
-        drawPlayerInfo(g, countryName(game.getRightPlayerSprite()), game.getRightPlayerPoints(), statsOf(2), rightX, false);
+        drawPlayerInfo(g, countryName(game.getLeftPlayerSprite()), pointsOf(1), statsOf(1), leftX, true);
+        drawPlayerInfo(g, countryName(game.getRightPlayerSprite()), pointsOf(2), statsOf(2), rightX, false);
+    }
+
+    /**
+     * Entrega los puntos acumulados en el perfil del jugador, que son los
+     * que puede gastar en la tienda (los del partido se suman al final).
+     * @param player número del jugador en el progreso, 1 para el izquierdo y 2 para el derecho
+     * @return los puntos acumulados del jugador, o cero si no se pueden leer
+     */
+    private int pointsOf(int player){
+        if(gui == null){
+            return 0;
+        }
+        try {
+            return gui.getProgress().getPoints(player);
+        } catch (DOPOSoccerException e) {
+            return 0;
+        }
     }
 
     /**
@@ -771,7 +788,7 @@ public class FieldPanel extends JPanel {
      * país, puntos y estadísticas.
      * @param g contexto gráfico sobre el que se dibuja
      * @param country país del personaje del jugador
-     * @param points puntos acumulados por el jugador
+     * @param points puntos acumulados en el perfil del jugador
      * @param statsText texto con las estadísticas del jugador
      * @param x borde desde el que se alinea el texto
      * @param alignLeft verdadero para alinear a la izquierda desde x, falso para alinear a la derecha hasta x
@@ -802,7 +819,11 @@ public class FieldPanel extends JPanel {
      */
     private void drawAligned(Graphics g, String text, int x, int y, boolean alignLeft){
         int w = g.getFontMetrics().stringWidth(text);
-        g.drawString(text, alignLeft ? x : x - w, y);
+        if(alignLeft){
+            g.drawString(text, x, y);
+        } else {
+            g.drawString(text, x - w, y);
+        }
     }
 
     /**

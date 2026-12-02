@@ -306,6 +306,7 @@ public class FieldPanel extends JPanel {
         
         // brillo del efecto activo, encima del personaje para que se note
         drawEffect(g, effect, x, y);
+        drawEffectLabel(g, effect, x, y);
 
         // aturdido: el personaje parpadea en gris
         drawStun(g, stunned, stunTime, x, y);
@@ -376,9 +377,62 @@ public class FieldPanel extends JPanel {
             return new Color(60, 140, 255, 110);      // azul del Aura Azul
         } else if(effect.equals("electrocuted")){
             return new Color(255, 230, 40, 110);      // amarillo del Rayo
+        } else if(effect.equals("unconscious")){
+            return new Color(150, 150, 170, 140);     // gris del Tornado
+        } else if(effect.equals("confused")){
+            return new Color(170, 60, 220, 120);      // morado de la Ilusion
         } else {
             return null;
         }
+    }
+
+    /**
+     * Entrega el texto corto que se escribe encima del personaje para el
+     * efecto dado, para que se sepa qué le pasa además del color. Para
+     * que un efecto nuevo tenga su letrero basta con agregarlo aquí.
+     * @param effect nombre del efecto activo del personaje
+     * @return el texto del efecto, o nulo si el efecto no tiene letrero
+     */
+    private String effectLabel(String effect){
+        if(effect.equals("unconscious")){
+            return "INCONSCIENTE";
+        } else if(effect.equals("confused")){
+            return "CONFUNDIDO";
+        } else if(effect.equals("electrocuted")){
+            return "ELECTROCUTADO";
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * Escribe encima de la cabeza del personaje el nombre del efecto que
+     * tiene activo, con un fondo oscuro para que se lea sobre la cancha.
+     * No dibuja nada si el personaje no tiene efecto o si el efecto no
+     * tiene letrero.
+     * @param g contexto gráfico sobre el que se dibuja
+     * @param effect nombre del efecto activo del personaje, o nulo si no tiene ninguno
+     * @param x posición horizontal del personaje
+     * @param y posición vertical del personaje
+     */
+    private void drawEffectLabel(Graphics g, String effect, int x, int y){
+        if(effect == null){
+            return;
+        }
+        String text = effectLabel(effect);
+        if(text == null){
+            return;
+        }
+        g.setFont(new Font("Arial", Font.BOLD, 10));
+        FontMetrics fm = g.getFontMetrics();
+        int textW = fm.stringWidth(text);
+        int textX = x + PLAYER_DIAMETER / 2 - textW / 2;
+        int textY = y - 22;                               // por encima de la cabeza
+        g.setColor(new Color(0, 0, 0, 170));
+        g.fillRoundRect(textX - 4, textY - fm.getAscent(), textW + 8, fm.getHeight(), 8, 8);
+        Color color = effectColor(effect);
+        g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue()));
+        g.drawString(text, textX, textY - 1);
     }
 
     /**

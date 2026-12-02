@@ -17,7 +17,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
-import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
@@ -78,26 +77,27 @@ public class FieldPanel extends JPanel {
     public FieldPanel(GameGUI gui, Game game, int resW, int resH) {
         this.gui = gui;
         this.game = game;
+        // ImageLoader encuentra la carpeta resources aunque el programa se ejecute desde otra carpeta
         try {
-            fieldImage = ImageIO.read(new File("resources/cancha.png"));
+            fieldImage = ImageLoader.loadImage("cancha.png");
         } catch (IOException e) {
-            System.out.println("No se pudo cargar la cancha: " + e.getMessage());
+            GameLogger.error("No se pudo cargar la cancha", e);
         }
 
         //carga los sprites segun la clave de cada jugador (la da la apariencia del dominio)
         String sprite1 = game.getLeftPlayerSprite();
         String sprite2 = game.getRightPlayerSprite();
         try {
-            p1Head = ImageIO.read(new File("resources/personajes/cabeza/" + sprite1 + "_derecha.png"));
-            p1Shoe = ImageIO.read(new File("resources/personajes/zapato/" + sprite1 + "_derecha.png"));
-            p2Head = ImageIO.read(new File("resources/personajes/cabeza/" + sprite2 + "_izquierda.png"));
-            p2Shoe = ImageIO.read(new File("resources/personajes/zapato/" + sprite2 + "_izquierda.png"));
+            p1Head = ImageLoader.loadImage("personajes/cabeza/" + sprite1 + "_derecha.png");
+            p1Shoe = ImageLoader.loadImage("personajes/zapato/" + sprite1 + "_derecha.png");
+            p2Head = ImageLoader.loadImage("personajes/cabeza/" + sprite2 + "_izquierda.png");
+            p2Shoe = ImageLoader.loadImage("personajes/zapato/" + sprite2 + "_izquierda.png");
         } catch (IOException e) {
-            System.out.println("No se pudieron cargar los personajes: " + e.getMessage());
+            GameLogger.error("No se pudieron cargar los personajes", e);
         }
-        //aura animada, ImageIcon reproduce el GIF
-        auraGif = new ImageIcon("resources/aura_azul.gif").getImage();
-        tornadoGif = new ImageIcon("resources/tornado.gif").getImage();
+        //los GIF se cargan con ImageIcon para conservar la animacion
+        auraGif = loadGif("aura_azul.gif");
+        tornadoGif = loadGif("tornado.gif");
         setPreferredSize(new Dimension(resW, resH));
 
         pressedKeys = new HashSet<>();
@@ -161,6 +161,23 @@ public class FieldPanel extends JPanel {
             }
         });
         gameLoop.start();
+    }
+
+    /**
+     * Carga un GIF animado de la carpeta de recursos con ImageIcon, que
+     * conserva la animación. Si no lo encuentra lo registra en el log y
+     * el juego sigue sin ese GIF.
+     * @param name nombre del archivo dentro de la carpeta de recursos
+     * @return la imagen animada, o nula si no se encontró
+     */
+    private Image loadGif(String name){
+        try {
+            File file = ImageLoader.findFile(name);
+            return new ImageIcon(file.getAbsolutePath()).getImage();
+        } catch (IOException e) {
+            GameLogger.error("No se pudo cargar " + name, e);
+            return null;
+        }
     }
 
     /** Lee las teclas presionadas y le manda las ordenes a la fachada. */

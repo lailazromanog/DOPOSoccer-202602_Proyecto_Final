@@ -12,9 +12,7 @@ import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
-import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -62,7 +60,8 @@ public class ConfigPanel extends JPanel {
      */
     private void loadBackground(){
         try{
-            background = ImageIO.read(new File("resources/menu.png"));
+            //ImageLoader encuentra la carpeta resources aunque se ejecute desde otra carpeta
+            background = ImageLoader.loadImage("menu.png");
         }catch(IOException e){
             System.out.println("No se pudo cargar el fondo: " + e.getMessage());
         }

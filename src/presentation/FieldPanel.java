@@ -10,6 +10,9 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.Rectangle;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
@@ -18,6 +21,7 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 import javax.swing.ImageIcon;
+import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -64,6 +68,23 @@ public class FieldPanel extends JPanel {
     private Set<Integer> pressedKeys;
     private Timer gameLoop;
     private boolean paused = false;
+
+    // menu de pausa: botones que se dibujan sobre la cancha y se pueden clicar o usar con su tecla
+    private static final String[] PAUSE_OPTIONS = {
+        "Reanudar  (P)",
+        "Retroceder " + Game.REWIND_SECONDS + " s  (R)",
+        "Tienda de mejoras  (T)",
+        "Terminar partido  (ESC)"
+    };
+    private static final int OPTION_RESUME = 0;
+    private static final int OPTION_REWIND = 1;
+    private static final int OPTION_SHOP = 2;
+    private static final int OPTION_FINISH = 3;
+
+    // aviso corto que aparece unos segundos en pantalla (por ejemplo al retroceder)
+    private String notice;
+    private int noticeFrames;
+    private static final int NOTICE_DURATION = 90;   // cuadros, cerca de un segundo y medio
 
     /**
      * Crea la pantalla de la cancha para el partido dado, cargando la
@@ -118,6 +139,10 @@ public class FieldPanel extends JPanel {
                     pressedKeys.clear();           // que no queden teclas "pegadas" de antes de la pausa
                 }else if(code == KeyEvent.VK_ESCAPE){
                     game.finishMatch();            // ESC: terminar el partido
+                }else if(code == KeyEvent.VK_R){
+                    rewindGame();                  // R: retroceder unos segundos (jugando o en pausa)
+                }else if(code == KeyEvent.VK_T){
+                    openShop();                    // T: tienda de mejoras (pausa el partido)
                 }else if(code == KeyEvent.VK_Q){
                     if(!paused){
                         game.usePowerLeftPlayer();  // Q: poder J1 (no funciona en pausa)
@@ -139,6 +164,26 @@ public class FieldPanel extends JPanel {
             @Override
             public void keyReleased(KeyEvent e){
                 pressedKeys.remove(e.getKeyCode());
+            }
+        });
+        addMouseListener(new MouseAdapter(){
+            /**
+             * Atiende los clics sobre los botones del menú de pausa,
+             * pasando la posición del clic de la ventana al mundo lógico.
+             * @param e evento de clic del ratón
+             */
+            @Override
+            public void mousePressed(MouseEvent e){
+                if(!paused || game.isFinished()){
+                    return;
+                }
+                int x = (int) (e.getX() * WIDTH / (double) getWidth());
+                int y = (int) (e.getY() * HEIGHT / (double) getHeight());
+                for(int i = 0; i < PAUSE_OPTIONS.length; i++){
+                    if(pauseButton(i).contains(x, y)){
+                        runPauseOption(i);
+                    }
+                }
             }
         });
         setFocusable(true);
@@ -230,6 +275,124 @@ public class FieldPanel extends JPanel {
         }else if(paused){
             drawPaused(g);
         }
+        drawNotice(g);
+    }
+
+    /**
+     * Ejecuta la opción del menú de pausa dada.
+     * @param option número de la opción, una de las constantes OPTION_
+     */
+    private void runPauseOption(int option){
+        if(option == OPTION_RESUME){
+            paused = false;
+            pressedKeys.clear();
+        } else if(option == OPTION_REWIND){
+            rewindGame();
+        } else if(option == OPTION_SHOP){
+            openShop();
+        } else if(option == OPTION_FINISH){
+            game.finishMatch();
+        }
+        requestFocusInWindow();
+    }
+
+    /**
+     * Retrocede el partido unos segundos, restaurando el estado que tenía
+     * (posiciones, balón, marcador, tiempo, vida y poder). Funciona
+     * jugando o en pausa; si está en pausa, sigue en pausa para que se
+     * vea a dónde volvió. Si todavía no hay a dónde retroceder lo avisa
+     * en pantalla, y si ocurre un error lo muestra y lo registra en el log.
+     */
+    private void rewindGame(){
+        if(game.isFinished()){
+            return;
+        }
+        if(!game.canRewind()){
+            showNotice("Aun no hay a donde retroceder");
+            return;
+        }
+        try {
+            game.rewind();
+            pressedKeys.clear();
+            showNotice("<< Retrocediste " + Game.REWIND_SECONDS + " segundos");
+        } catch (DOPOSoccerException ex) {
+            GameLogger.error("No se pudo retroceder el partido", ex);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * Pausa el partido y abre la tienda de mejoras en una ventana encima
+     * de la cancha, para gastar los puntos acumulados sin esperar al final
+     * del partido. Al cerrarla, las mejoras compradas se aplican de
+     * inmediato a los jugadores y el partido queda en pausa, listo para
+     * reanudar.
+     */
+    private void openShop(){
+        if(gui == null || game.isFinished()){
+            return;
+        }
+        paused = true;
+        pressedKeys.clear();
+        JDialog dialog = new JDialog(gui, "Tienda de mejoras", true);
+        dialog.setContentPane(new ShopPanel(gui, dialog));
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);   // la ventana es modal: el codigo sigue cuando se cierra
+        try {
+            game.applyProfileStats();
+            showNotice("Mejoras aplicadas. P para seguir jugando");
+        } catch (DOPOSoccerException ex) {
+            GameLogger.error("No se pudieron aplicar las mejoras al partido", ex);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+        pressedKeys.clear();
+        requestFocusInWindow();
+    }
+
+    /**
+     * Muestra un aviso corto en pantalla durante un momento.
+     * @param text texto del aviso
+     */
+    private void showNotice(String text){
+        notice = text;
+        noticeFrames = NOTICE_DURATION;
+    }
+
+    /**
+     * Dibuja el aviso corto, si hay uno vigente, en la parte de abajo de
+     * la cancha, y descuenta un cuadro de su duración.
+     * @param g contexto gráfico sobre el que se dibuja
+     */
+    private void drawNotice(Graphics g){
+        if(notice == null || noticeFrames <= 0){
+            return;
+        }
+        noticeFrames--;
+        g.setFont(new Font("Arial", Font.BOLD, 16));
+        FontMetrics fm = g.getFontMetrics();
+        int w = fm.stringWidth(notice);
+        int x = (WIDTH - w) / 2;
+        int y = HEIGHT - 22;
+        g.setColor(new Color(0, 0, 0, 180));
+        g.fillRoundRect(x - 12, y - fm.getAscent() - 4, w + 24, fm.getHeight() + 8, 14, 14);
+        g.setColor(new Color(0xF2C94C));
+        g.drawString(notice, x, y);
+    }
+
+    /**
+     * Entrega el rectángulo, en coordenadas del mundo lógico, del botón
+     * del menú de pausa dado. Lo usan tanto el dibujo como el clic, para
+     * que siempre coincidan.
+     * @param option número de la opción del menú
+     * @return el rectángulo del botón
+     */
+    private Rectangle pauseButton(int option){
+        int w = 270;
+        int h = 36;
+        int x = (WIDTH - w) / 2;
+        int y = 140 + option * (h + 10);
+        return new Rectangle(x, y, w, h);
     }
 
     /**
@@ -909,8 +1072,10 @@ public class FieldPanel extends JPanel {
     }
 
     /**
-     * Dibuja la pantalla de pausa sobre la cancha, con la ayuda de las
-     * teclas para reanudar o terminar el partido.
+     * Dibuja la pantalla de pausa sobre la cancha: el título, los botones
+     * del menú (reanudar, retroceder, tienda y terminar) y una línea con
+     * los controles de cada jugador. El botón de retroceder se ve apagado
+     * si todavía no hay a dónde retroceder.
      * @param g contexto gráfico sobre el que se dibuja
      */
     private void drawPaused(Graphics g){
@@ -918,14 +1083,44 @@ public class FieldPanel extends JPanel {
         g.fillRect(0, 0, WIDTH, HEIGHT);
 
         g.setColor(Color.WHITE);
-        g.setFont(new Font("Arial", Font.BOLD, 44));
+        g.setFont(new Font("Arial", Font.BOLD, 40));
         FontMetrics fm = g.getFontMetrics();
         String text = "PAUSA";
-        g.drawString(text, (WIDTH - fm.stringWidth(text))/2, HEIGHT/2 - 10);
+        g.drawString(text, (WIDTH - fm.stringWidth(text))/2, 120);
 
-        g.setFont(new Font("Arial", Font.PLAIN, 18));
-        FontMetrics fm2 = g.getFontMetrics();
-        String ayuda = "P: reanudar    ESC: terminar";
-        g.drawString(ayuda, (WIDTH - fm2.stringWidth(ayuda))/2, HEIGHT/2 + 30);
+        g.setFont(new Font("Arial", Font.BOLD, 16));
+        FontMetrics fmButton = g.getFontMetrics();
+        for(int i = 0; i < PAUSE_OPTIONS.length; i++){
+            Rectangle r = pauseButton(i);
+            boolean enabled = true;
+            if(i == OPTION_REWIND){
+                enabled = game.canRewind();
+            }
+            if(!enabled){
+                g.setColor(new Color(70, 70, 70, 220));
+            } else if(i == OPTION_RESUME){
+                g.setColor(new Color(0xF28C28));
+            } else {
+                g.setColor(new Color(0x3a4a57));
+            }
+            g.fillRoundRect(r.x, r.y, r.width, r.height, 18, 18);
+            if(enabled){
+                g.setColor(Color.WHITE);
+            } else {
+                g.setColor(new Color(150, 150, 150));
+            }
+            String label = PAUSE_OPTIONS[i];
+            int textX = r.x + (r.width - fmButton.stringWidth(label)) / 2;
+            int textY = r.y + (r.height + fmButton.getAscent()) / 2 - 3;
+            g.drawString(label, textX, textY);
+        }
+
+        g.setFont(new Font("Arial", Font.PLAIN, 13));
+        g.setColor(new Color(0xbcd4df));
+        FontMetrics fmHelp = g.getFontMetrics();
+        String help1 = "J1: A / D moverse, W saltar, S patear, Q poder";
+        String help2 = "J2: flechas moverse, arriba saltar, abajo patear, M poder     G: guardar partida";
+        g.drawString(help1, (WIDTH - fmHelp.stringWidth(help1))/2, 352);
+        g.drawString(help2, (WIDTH - fmHelp.stringWidth(help2))/2, 370);
     }
 }

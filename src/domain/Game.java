@@ -1,6 +1,12 @@
 package domain;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.util.LinkedList;
 
 /**
  * Fachada del dominio (patron Facade).
@@ -55,6 +61,14 @@ public class Game implements Serializable{
     private Goal rightGoal;
 
     private boolean finished;
+
+    // Retroceder: fotos del estado del partido, una por segundo. Son transient
+    // para que no se guarden dentro de las fotos ni en el archivo de la partida.
+    public static final int REWIND_SECONDS = 3;          // cuanto retrocede cada vez
+    private static final double SNAPSHOT_INTERVAL = 1.0; // cada cuanto se toma una foto, en segundos
+    private static final int MAX_SNAPSHOTS = 10;         // fotos guardadas como maximo (10 segundos hacia atras)
+    private transient LinkedList<byte[]> snapshots;
+    private transient double snapshotClock;
 
     /**
      * Arma un partido nuevo con los jugadores, el balón, los arcos y
@@ -242,6 +256,13 @@ public class Game implements Serializable{
             return;
         }
 
+        // cada segundo se toma una foto del partido, para poder retroceder
+        snapshotClock += deltaTime;
+        if (snapshotClock >= SNAPSHOT_INTERVAL) {
+            snapshotClock = 0;
+            takeSnapshot();
+        }
+
         // si es contra la maquina, el bot decide su jugada; su patada pasa por el camino real
         if (vsMachine) {
             bot.decideAction(match);
@@ -308,6 +329,114 @@ public class Game implements Serializable{
         if (match.checkWinCondition()) {
             finishMatch();
         }
+    }
+
+    // retroceder y mejorar en pausa
+
+    /**
+     * Indica si se puede retroceder el partido: debe seguir en juego y
+     * tener al menos una foto guardada de segundos anteriores.
+     * @return verdadero si se puede retroceder, falso en caso contrario
+     */
+    public boolean canRewind() {
+        return !finished && snapshots != null && snapshots.size() > 0;
+    }
+
+    /**
+     * Retrocede el partido unos segundos (REWIND_SECONDS, o lo que haya si
+     * el partido lleva menos): vuelven las posiciones, el balón, el
+     * marcador, el tiempo, la vida, la barra de poder y los efectos de
+     * ese momento. Las estadísticas se vuelven a tomar de los perfiles,
+     * para no perder las mejoras compradas en la tienda después de la foto.
+     * Se puede retroceder varias veces seguidas, cada vez más atrás.
+     * @throws DOPOSoccerException si el partido ya terminó, si todavía no hay a dónde retroceder, o si la foto no se puede leer
+     */
+    public void rewind() throws DOPOSoccerException {
+        if (!canRewind()) {
+            throw new DOPOSoccerException("Todavia no hay a donde retroceder: el partido acaba de empezar o ya termino.");
+        }
+        int index = snapshots.size() - REWIND_SECONDS;
+        if (index < 0) {
+            index = 0;
+        }
+        byte[] chosen = snapshots.get(index);
+        // se borran la foto elegida y las mas nuevas, para que el siguiente retroceso vaya mas atras
+        while (snapshots.size() > index) {
+            snapshots.removeLast();
+        }
+        snapshotClock = 0;
+        restoreSnapshot(chosen);
+        applyProfileStats();
+    }
+
+    /**
+     * Vuelve a aplicar a los dos jugadores las estadísticas de sus
+     * perfiles. Se usa después de comprar mejoras en la tienda con el
+     * partido en pausa, para que la mejora se note de inmediato. La vida
+     * que tenía cada jugador se conserva; si sube su vida máxima, la
+     * diferencia se le suma. No hace nada si el partido no tiene perfiles.
+     * @throws DOPOSoccerException si alguna estadística de los perfiles está fuera del rango permitido
+     */
+    public void applyProfileStats() throws DOPOSoccerException {
+        if (leftProfile == null || rightProfile == null) {
+            return;
+        }
+        leftPlayer.changeStats(leftProfile.getSpeed(), leftProfile.getKick(), leftProfile.getJump(), leftProfile.getSurvival());
+        rightPlayer.changeStats(rightProfile.getSpeed(), rightProfile.getKick(), rightProfile.getJump(), rightProfile.getSurvival());
+    }
+
+    /**
+     * Toma una foto del estado del partido (serializando la fachada, sin
+     * sus campos transient) y la guarda al final de la lista de fotos,
+     * descartando la más vieja si ya hay demasiadas. Si la foto no se
+     * puede tomar, simplemente no se guarda: el partido sigue igual y
+     * solo se pierde ese punto de retroceso.
+     */
+    private void takeSnapshot() {
+        if (snapshots == null) {
+            snapshots = new LinkedList<byte[]>();   // un partido abierto desde archivo llega sin lista
+        }
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            ObjectOutputStream out = new ObjectOutputStream(bytes);
+            out.writeObject(this);
+            out.close();
+            snapshots.addLast(bytes.toByteArray());
+            if (snapshots.size() > MAX_SNAPSHOTS) {
+                snapshots.removeFirst();
+            }
+        } catch (IOException e) {
+            // no deberia pasar: todo el estado del partido es serializable y se escribe en memoria
+        }
+    }
+
+    /**
+     * Reemplaza el estado del partido por el de la foto dada: jugadores,
+     * bot, balón, arcos, partido y si ya terminó. Los perfiles y las
+     * fábricas no cambian.
+     * @param snapshot foto del partido tomada con takeSnapshot
+     * @throws DOPOSoccerException si la foto no se puede leer
+     */
+    private void restoreSnapshot(byte[] snapshot) throws DOPOSoccerException {
+        Game old;
+        try {
+            ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(snapshot));
+            old = (Game) in.readObject();
+            in.close();
+        } catch (IOException e) {
+            throw new DOPOSoccerException("No se pudo retroceder el partido: " + e.getMessage());
+        } catch (ClassNotFoundException e) {
+            throw new DOPOSoccerException("No se pudo retroceder el partido: " + e.getMessage());
+        }
+        vsMachine = old.vsMachine;
+        bot = old.bot;
+        match = old.match;
+        leftPlayer = old.leftPlayer;
+        rightPlayer = old.rightPlayer;
+        ball = old.ball;
+        leftGoal = old.leftGoal;
+        rightGoal = old.rightGoal;
+        finished = old.finished;
     }
 
     // reglas internas de la fachada

@@ -15,6 +15,7 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -28,6 +29,7 @@ import javax.swing.JPanel;
 public class ShopPanel extends JPanel {
     private GameGUI gui;
     private Progress progress;
+    private JDialog dialog;   // ventana de la tienda durante la pausa, o nula
 
     /**
      * Crea la pantalla de mejoras de estadísticas, tomando el progreso
@@ -35,7 +37,19 @@ public class ShopPanel extends JPanel {
      * @param gui ventana principal, de donde se toma el progreso de los jugadores
      */
     public ShopPanel(GameGUI gui) {
+        this(gui, null);
+    }
+
+    /**
+     * Crea la pantalla de mejoras dentro de una ventana aparte, la que se
+     * abre con el partido en pausa. En ese caso el botón final cierra esa
+     * ventana y vuelve al partido, en lugar de ir a la configuración.
+     * @param gui ventana principal, de donde se toma el progreso de los jugadores
+     * @param dialog ventana que contiene la tienda durante la pausa, o nula si la tienda se muestra en la ventana principal
+     */
+    public ShopPanel(GameGUI gui, JDialog dialog) {
         this.gui = gui;
+        this.dialog = dialog;
         this.progress = gui.getProgress();
         setBackground(new Color(0x0e1a24));
         setLayout(new GridBagLayout());
@@ -71,17 +85,30 @@ public class ShopPanel extends JPanel {
         card.add(players);
 
         card.add(Box.createVerticalStrut(16));
-        RoundedButton back = new RoundedButton("Listo", new Color(0xF28C28));
+        String backText;
+        if (dialog != null) {
+            backText = "Volver al partido";
+        } else {
+            backText = "Listo";
+        }
+        RoundedButton back = new RoundedButton(backText, new Color(0xF28C28));
         back.setFont(new Font("Arial", Font.BOLD, 18));
-        back.setMaximumSize(new Dimension(200, 44));
-        back.setPreferredSize(new Dimension(200, 44));
+        back.setMaximumSize(new Dimension(220, 44));
+        back.setPreferredSize(new Dimension(220, 44));
         back.setAlignmentX(Component.CENTER_ALIGNMENT);
         back.addActionListener(new ActionListener(){
             /**
-             * Vuelve a la pantalla de configuración del partido.
+             * Si la tienda se abrió en pausa, cierra su ventana y vuelve al
+             * partido; si no, vuelve a la pantalla de configuración.
              * @param e evento de clic del botón listo
              */
-            @Override public void actionPerformed(ActionEvent e){ gui.showConfig(); }
+            @Override public void actionPerformed(ActionEvent e){
+                if (dialog != null) {
+                    dialog.dispose();
+                } else {
+                    gui.showConfig();
+                }
+            }
         });
         card.add(back);
 

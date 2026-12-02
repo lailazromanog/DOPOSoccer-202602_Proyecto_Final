@@ -427,6 +427,29 @@ public class Player implements Serializable{
     }
 
     /**
+     * Cambia las estadísticas del jugador en medio del partido (por
+     * ejemplo después de comprar una mejora con el juego en pausa) sin
+     * curarlo: conserva la vida que tenía y, si la vida máxima sube, le
+     * suma esa diferencia. Si está aturdido conserva su vida tal cual,
+     * porque al recuperarse ya vuelve al máximo nuevo.
+     * @param speed estadística de velocidad de desplazamiento del jugador
+     * @param kick estadística de daño de patada del jugador
+     * @param jump estadística de altura de salto del jugador
+     * @param survival estadística de vida máxima del jugador
+     * @throws DOPOSoccerException si alguna estadística está fuera del rango permitido
+     */
+    public void changeStats(int speed, int kick, int jump, int survival) throws DOPOSoccerException{
+        double oldHealth = health;
+        double oldMax = getMaxHealth();
+        setStats(speed, kick, jump, survival);   // valida y deja la vida en el maximo nuevo
+        if (stunned) {
+            health = oldHealth;
+        } else {
+            health = Math.min(getMaxHealth(), oldHealth + (getMaxHealth() - oldMax));
+        }
+    }
+
+    /**
      * Sube en un punto la estadística dada del jugador, hasta un
      * máximo de diez puntos, y si la estadística subida es survival
      * también ajusta la vida al nuevo máximo.

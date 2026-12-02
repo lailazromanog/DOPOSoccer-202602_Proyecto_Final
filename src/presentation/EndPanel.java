@@ -88,19 +88,19 @@ public class EndPanel extends JPanel {
         card.add(shop);
         card.add(Box.createVerticalStrut(10));
 
-        RoundedButton Menú = new RoundedButton("Menú", new Color(0x3a4a57));
-        Menú.setFont(new Font("Arial", Font.BOLD, 16));
-        Menú.setMaximumSize(new Dimension(240, 42));
-        Menú.setPreferredSize(new Dimension(240, 42));
-        Menú.setAlignmentX(Component.CENTER_ALIGNMENT);
-        Menú.addActionListener(new ActionListener(){
+        RoundedButton menu = new RoundedButton("Menú", new Color(0x3a4a57));
+        menu.setFont(new Font("Arial", Font.BOLD, 16));
+        menu.setMaximumSize(new Dimension(240, 42));
+        menu.setPreferredSize(new Dimension(240, 42));
+        menu.setAlignmentX(Component.CENTER_ALIGNMENT);
+        menu.addActionListener(new ActionListener(){
             /**
              * Vuelve a la pantalla de configuración del partido.
              * @param e evento de clic del botón menú
              */
             @Override public void actionPerformed(ActionEvent e){ gui.showConfig(); }
         });
-        card.add(Menú);
+        card.add(menu);
 
         add(card);
     }

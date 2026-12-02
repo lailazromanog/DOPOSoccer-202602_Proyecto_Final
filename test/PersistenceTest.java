@@ -134,6 +134,22 @@ public class PersistenceTest {
             lanzoExcepcion = true;
         }
 
+    
         assertTrue("Se esperaba DOPOSoccerException al abrir un archivo con contenido invalido", lanzoExcepcion);
+    }
+
+    // Abrir como partida un archivo serializado que no es un Game (como progreso.dat)
+    // lanza DOPOSoccerException con un mensaje claro, no ClassCastException
+    @Test
+    public void testOpenFileThatIsNotAGameThrowsClearMessage() throws Exception {
+        java.io.ObjectOutputStream oos = new java.io.ObjectOutputStream(new java.io.FileOutputStream(archivoTemporal));
+        oos.writeObject(new ProfileStore());
+        oos.close();
+        try {
+            persistence.open(archivoTemporal);
+            fail("Deberia lanzar DOPOSoccerException");
+        } catch (DOPOSoccerException e) {
+            assertTrue(e.getMessage().contains("no es una partida"));
+        }
     }
 }

@@ -252,4 +252,15 @@ public class ProgressTest {
             assertTrue(e.getMessage().contains("perfiles"));
         }
     }
+
+    // Los puntos ganados en un partido son los de ese partido (+25 en empate), no el total acumulado
+    @Test
+    public void testPointsEarnedInMatchAreNotAccumulated() throws Exception {
+        earnPoints(3);   // 75 acumulados por jugador
+        Game game = progress.newGame("time", 1, "Camerun", "Nigeria", "human");
+        game.finishMatch();
+        assertEquals(25, game.getLeftPlayerPoints());
+        assertEquals(25, game.getRightPlayerPoints());
+        assertEquals(100, progress.getPoints(Progress.LEFT));
+    }
 }

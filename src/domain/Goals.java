@@ -38,6 +38,7 @@ public class Goals extends Match {
      * Entrega el número de goles que se necesita anotar para ganar el partido.
      * @return el número de goles para ganar
      */
+    @Override
     public int getGoalLimit(){
         return goalLimit;
     }

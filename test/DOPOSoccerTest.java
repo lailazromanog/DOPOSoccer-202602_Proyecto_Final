@@ -593,4 +593,23 @@ public class DOPOSoccerTest {
         }
         assertTrue(game.getBallY() > startY);
     }
+
+    // En un partido por goles la fachada entrega la meta de goles (para mostrarla en vez del reloj)
+    @Test
+    public void testGameGoalLimitByMode() throws Exception {
+        Game goals = new Game("goals", 3, "Camerun", "Nigeria", "human", new Profile(), new Profile());
+        Game time = new Game("time", 1, "Camerun", "Nigeria", "human", new Profile(), new Profile());
+        assertEquals(3, goals.getGoalLimit());
+        assertEquals(0, time.getGoalLimit());
+    }
+
+    // Si se acaba el tiempo empatados, la fachada avisa que el partido esta en muerte subita
+    @Test
+    public void testGameReportsGoldenGoal() throws Exception {
+        Game game = new Game("time", 1, "Camerun", "Nigeria", "human", new Profile(), new Profile());
+        assertFalse(game.isGoldenGoal());
+        game.update(61);   // se agota el minuto de una vez, 0 - 0
+        assertTrue(game.isGoldenGoal());
+        assertFalse(game.isFinished());
+    }
 }

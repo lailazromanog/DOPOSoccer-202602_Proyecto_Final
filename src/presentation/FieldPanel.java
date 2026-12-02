@@ -627,11 +627,7 @@ public class FieldPanel extends JPanel {
         g.drawString("J1", WIDTH/2 - sw/2 - fmSmall.stringWidth("J1") - 8, 28);
         g.drawString("J2", WIDTH/2 + sw/2 + 8, 28);
 
-        int t = game.getTimeLeft();
-        String timeText = String.format("%d:%02d", t/60, t%60);
-        g.setFont(new Font("Arial", Font.BOLD, 18));
-        FontMetrics fmTime = g.getFontMetrics();
-        g.drawString(timeText, WIDTH - fmTime.stringWidth(timeText) - 15, 28);
+        drawClock(g);
 
         int barW = 100, barY = 34;
         int barX1 = 15;
@@ -642,6 +638,33 @@ public class FieldPanel extends JPanel {
         // barras de vida (verde)
         drawLifeBar(g, barX1, 46, barW, 14, game.getLeftPlayerHealth(), game.getLeftPlayerMaxHealth(), game.isLeftPlayerStunned(), game.getLeftPlayerStunTime());
         drawLifeBar(g, barX2, 46, barW, 14, game.getRightPlayerHealth(), game.getRightPlayerMaxHealth(), game.isRightPlayerStunned(), game.getRightPlayerStunTime());
+    }
+
+    /**
+     * Dibuja debajo del marcador lo que corresponde al tipo de partido: en
+     * un partido por goles, cuántos goles hacen falta para ganar (no tiene
+     * reloj); en un partido por tiempo, el tiempo que queda; y si el tiempo
+     * se acabó con empate, el aviso de muerte súbita en rojo, para que se
+     * entienda que el partido sigue hasta el próximo gol.
+     * @param g contexto gráfico sobre el que se dibuja
+     */
+    private void drawClock(Graphics g){
+        String text;
+        Color color = Color.WHITE;
+        if(game.getGoalLimit() > 0){
+            text = "A " + game.getGoalLimit() + " goles";
+        } else if(game.isGoldenGoal()){
+            text = "MUERTE SUBITA";
+            color = new Color(0xFF5A5F);
+        } else {
+            int t = game.getTimeLeft();
+            text = String.format("%d:%02d", t/60, t%60);
+        }
+        g.setFont(new Font("Arial", Font.BOLD, 15));
+        FontMetrics fm = g.getFontMetrics();
+        g.setColor(color);
+        g.drawString(text, (WIDTH - fm.stringWidth(text)) / 2, 52);
+        g.setColor(Color.WHITE);
     }
 
     /**

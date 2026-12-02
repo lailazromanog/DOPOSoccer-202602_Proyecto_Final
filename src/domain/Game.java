@@ -800,6 +800,24 @@ public class Game implements Serializable{
     }
 
     /**
+     * Indica si el partido está en muerte súbita: se acabó el tiempo con
+     * el marcador empatado y el próximo gol gana.
+     * @return verdadero si el partido está en muerte súbita, falso en caso contrario
+     */
+    public boolean isGoldenGoal(){
+        return match.isGoldenGoal();
+    }
+
+    /**
+     * Entrega el número de goles que se necesita para ganar, para que la
+     * presentación lo muestre en lugar del reloj en un partido por goles.
+     * @return el número de goles para ganar, o cero si el partido es por tiempo
+     */
+    public int getGoalLimit(){
+        return match.getGoalLimit();
+    }
+
+    /**
      * Indica si el partido ya terminó.
      * @return verdadero si el partido ya terminó, falso en caso contrario
      */

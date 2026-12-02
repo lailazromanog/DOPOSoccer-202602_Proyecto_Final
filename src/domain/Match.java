@@ -187,6 +187,26 @@ public abstract class Match implements Serializable{
     public abstract boolean checkWinCondition();
 
     /**
+     * Indica si el partido está en muerte súbita. Por defecto un partido
+     * no tiene muerte súbita; los tipos de partido que sí la tienen
+     * (por tiempo) lo redefinen.
+     * @return verdadero si el partido está en muerte súbita, falso en caso contrario
+     */
+    public boolean isGoldenGoal(){
+        return false;
+    }
+
+    /**
+     * Entrega el número de goles que se necesita para ganar. Por defecto
+     * es cero, que significa que el partido no se decide por goles; el
+     * partido por goles lo redefine.
+     * @return el número de goles para ganar, o cero si el partido no se decide por goles
+     */
+    public int getGoalLimit(){
+        return 0;
+    }
+
+    /**
      * Entrega el jugador que defiende el lado izquierdo de la cancha.
      * @return el jugador izquierdo
      */

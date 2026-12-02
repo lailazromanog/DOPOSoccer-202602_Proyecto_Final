@@ -64,6 +64,7 @@ public class Time extends Match {
      * terminado el tiempo reglamentario con el marcador empatado.
      * @return verdadero si el partido está en muerte súbita, falso en caso contrario
      */
+    @Override
     public boolean isGoldenGoal(){
         return goldenGoal;
     }

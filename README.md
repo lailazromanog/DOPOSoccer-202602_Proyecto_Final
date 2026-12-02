@@ -31,7 +31,7 @@ Esta entrega no tiene pantalla propia: se verifica con las pruebas de unidad.
 
 | Paso | Acción | Resultado esperado |
 |---|---|---|
-| 1 | `bash run_tests.sh` | Compila todo y JUnit muestra **`OK (159 tests)`** |
+| 1 | `bash run_tests.sh` | Compila todo y JUnit muestra **`OK (177 tests)`** |
 | 2 | Abrir `coverage-report/index.html` | La cobertura del paquete `domain` es de **74 %** de instrucciones y **58 %** de ramas |
 
 ### Por qué se comporta así

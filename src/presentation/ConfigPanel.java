@@ -30,6 +30,9 @@ import javax.swing.JTextField;
  */
 
 public class ConfigPanel extends JPanel {
+    // valor maximo de minutos o de goles que se puede escribir
+    private static final int MAX_VALUE = 99;
+
 
     private BufferedImage background;
     private JRadioButton byTimeOption;
@@ -286,7 +289,7 @@ public class ConfigPanel extends JPanel {
      * Lee el número escrito en el campo de texto del valor del
      * partido y lo valida.
      * @return el valor escrito, ya validado
-     * @throws DOPOSoccerException si el texto no es un número entero válido, o si no es mayor que cero
+     * @throws DOPOSoccerException si el texto no es un número entero válido, si no es mayor que cero o si pasa del máximo permitido
      */
     private int readValue() throws DOPOSoccerException{
         String text = valueField.getText().trim();
@@ -294,6 +297,10 @@ public class ConfigPanel extends JPanel {
             int v = Integer.parseInt(text);
             if(v <= 0){
                 throw new DOPOSoccerException("El valor debe ser un numero mayor que 0. Escribiste: " + text);
+            }
+            if(v > MAX_VALUE){
+                // con valores enormes los segundos del partido se desbordan y el reloj sale negativo
+                throw new DOPOSoccerException("El valor debe ser como maximo " + MAX_VALUE + ". Escribiste: " + text);
             }
             return v;
         }catch(NumberFormatException ex){

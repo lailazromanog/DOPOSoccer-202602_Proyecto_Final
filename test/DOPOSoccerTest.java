@@ -82,6 +82,24 @@ public class DOPOSoccerTest {
         assertEquals(50, player.getPositionX(), 0.01);
     }
 
+    // Con el efecto inconsciente (Tornado) el jugador tampoco puede patear
+    @Test
+    public void testPlayerCannotKickWhenUnconscious() {
+        player.applyEffect("unconscious", 3.0);
+        assertFalse(player.canKick());
+        Ball ball = new Ball();
+        player.kick(ball);
+        assertEquals(0.0, ball.getVelocityX(), 0.01);
+    }
+
+    // Al pasar el efecto inconsciente el jugador vuelve a poder patear
+    @Test
+    public void testPlayerCanKickAfterUnconsciousEnds() {
+        player.applyEffect("unconscious", 1.0);
+        player.updateEffect(1.1);
+        assertTrue(player.canKick());
+    }
+
     // Con el efecto electrocutado el jugador no puede saltar
     @Test
     public void testPlayerNoJumpWhenElectrocuted() {

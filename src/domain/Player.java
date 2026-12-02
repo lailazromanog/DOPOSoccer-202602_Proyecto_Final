@@ -197,7 +197,7 @@ public class Player implements Serializable{
      * @param ball balón que el jugador patea
      */
     public void kick(Ball ball) {
-        if (!stunned && !"unconscious".equals(currentEffect)) {
+        if (canKick()) {
             ball.applyForce(kick, 0);
         }
     }
@@ -222,6 +222,15 @@ public class Player implements Serializable{
     public void stun(double duration) {
         this.stunned = true;
         this.stunTimer = duration;
+    }
+
+    /**
+     * Indica si el jugador puede patear en este momento. No puede si está
+     * aturdido o si tiene el efecto inconsciente del poder Tornado.
+     * @return verdadero si el jugador puede patear, falso en caso contrario
+     */
+    public boolean canKick() {
+        return !stunned && !"unconscious".equals(currentEffect);
     }
 
     /**

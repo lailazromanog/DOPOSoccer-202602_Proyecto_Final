@@ -21,7 +21,8 @@ public class EndPanel extends JPanel {
 
     /**
      * Crea la pantalla de fin de partido con el resultado del partido
-     * dado, los puntos acumulados de ambos jugadores y los botones
+     * dado, los puntos que ganó cada jugador en ese partido, su total
+     * acumulado y los botones
      * para ir a la tienda de mejoras o volver al menú.
      * @param gui ventana principal que recibe la orden de cambiar de pantalla
      * @param game partido que acaba de terminar
@@ -53,16 +54,22 @@ public class EndPanel extends JPanel {
         card.add(label(game.getLeftScore() + " - " + game.getRightScore(),
                 new Font("Arial", Font.BOLD, 24), new Color(0xF28C28)));
         card.add(Box.createVerticalStrut(8));
-        String pointsText;
+        // puntos ganados en ESTE partido (+100 al ganador, +25 al perdedor o en empate)
+        String earnedText = "Puntos ganados  J1: +" + game.getLeftPlayerPoints()
+                + "     J2: +" + game.getRightPlayerPoints();
+        card.add(label(earnedText, new Font("Arial", Font.BOLD, 18), Color.WHITE));
+        card.add(Box.createVerticalStrut(6));
+        // total acumulado de cada perfil, para saber cuanto hay para gastar en la tienda
+        String totalText;
         try {
-            pointsText = "Puntos  J1: " + gui.getProgress().getPoints(Progress.LEFT)
+            totalText = "Total acumulado  J1: " + gui.getProgress().getPoints(Progress.LEFT)
                     + "     J2: " + gui.getProgress().getPoints(Progress.RIGHT);
         } catch (DOPOSoccerException ex) {
             // los identificadores son constantes validas, asi que esto no deberia ocurrir
             GameLogger.error("No se pudieron leer los puntos de los jugadores", ex);
-            pointsText = "Puntos no disponibles";
+            totalText = "Total acumulado no disponible";
         }
-        card.add(label(pointsText, new Font("Arial", Font.PLAIN, 16), new Color(0xbcd4df)));
+        card.add(label(totalText, new Font("Arial", Font.PLAIN, 14), new Color(0xbcd4df)));
         card.add(Box.createVerticalStrut(24));
 
         RoundedButton shop = new RoundedButton("Mejorar estadisticas", new Color(0xF28C28));

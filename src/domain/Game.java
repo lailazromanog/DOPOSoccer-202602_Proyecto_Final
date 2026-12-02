@@ -133,10 +133,10 @@ public class Game implements Serializable{
     }
 
     /**
-     * Patea con el jugador izquierdo, si no está aturdido.
+     * Patea con el jugador izquierdo, si no está aturdido ni incosciente.
      */
     public void kickLeftPlayer(){
-        if (!leftPlayer.isStunned()) tryKick(leftPlayer, rightPlayer, 1);
+        if (leftPlayer.canKick()) tryKick(leftPlayer, leftPlayer, 1);
     }
 
     /**
@@ -168,10 +168,10 @@ public class Game implements Serializable{
     }
 
     /**
-     * Patea con el jugador derecho, si es humano y no está aturdido.
+     * Patea con el jugador derecho, si es humano y no está aturdido ni inconsciente.
      */
     public void kickRightPlayer(){
-        if (!vsMachine && !rightPlayer.isStunned()) tryKick(rightPlayer, leftPlayer, -1);
+        if (!vsMachine && !rightPlayer.canKick()) tryKick(rightPlayer, leftPlayer, -1);
     }
 
     /**
@@ -244,8 +244,8 @@ public class Game implements Serializable{
         if (vsMachine) {
             bot.decideAction(match);
             if (bot.wantsToKick()) {
-                // si esta aturdido no puede patear, pero la intencion se borra para que no dispare la patada al recuperarse
-                if(!rightPlayer.isStunned()){
+                // si esta aturdido o inconsciente no puede patear, pero la intencion se borra para que no dispare la patada al recuperarse
+                if(rightPlayer.canKick()){
                     tryKick(rightPlayer, leftPlayer, -1);
                 }
                 bot.clearKickIntent();

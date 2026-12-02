@@ -115,12 +115,17 @@ public class FieldPanel extends JPanel {
                 int code = e.getKeyCode();
                 if(code == KeyEvent.VK_P){
                     paused = !paused;              // P: pausar / reanudar
+                    pressedKeys.clear();           // que no queden teclas "pegadas" de antes de la pausa
                 }else if(code == KeyEvent.VK_ESCAPE){
                     game.finishMatch();            // ESC: terminar el partido
                 }else if(code == KeyEvent.VK_Q){
-                    game.usePowerLeftPlayer();      // Q: poder J1
+                    if(!paused){
+                        game.usePowerLeftPlayer();  // Q: poder J1 (no funciona en pausa)
+                    }
                 }else if(code == KeyEvent.VK_M){
-                    game.usePowerRightPlayer();  // M: poder J2
+                    if(!paused){
+                        game.usePowerRightPlayer(); // M: poder J2 (no funciona en pausa)
+                    }
                 }else if(code == KeyEvent.VK_G){
                     saveGame();    // G: guardar la partida
                 }else{
@@ -230,9 +235,10 @@ public class FieldPanel extends JPanel {
     /**
      * Pausa el juego, pide al jugador un archivo y guarda la partida
      * en él. Si ocurre un error al guardar, lo muestra al jugador y lo
-     * registra en el log.
+     * registra en el log. Al terminar deja la pausa como estaba antes.
      */
     private void saveGame(){
+        boolean wasPaused = paused;
         paused = true;   // que no avance mientras elijo el archivo
         JFileChooser chooser = new JFileChooser();
         int result = chooser.showSaveDialog(this);
@@ -244,7 +250,8 @@ public class FieldPanel extends JPanel {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
-        paused = false;
+        paused = wasPaused;   // si estaba en pausa, sigue en pausa
+        pressedKeys.clear();
         requestFocusInWindow();
     }
 

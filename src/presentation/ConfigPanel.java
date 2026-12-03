@@ -287,7 +287,7 @@ public class ConfigPanel extends JPanel {
      * Lee el número escrito en el campo de texto del valor del
      * partido y lo valida.
      * @return el valor escrito, ya validado
-     * @throws DOPOSoccerException si el texto no es un número entero válido, o si no es mayor que cero
+     * @throws DOPOSoccerException si el texto no es un número entero válido, o si no está entre uno y el máximo permitido
      */
     private int readValue() throws DOPOSoccerException{
         String text = valueField.getText().trim();
@@ -295,6 +295,9 @@ public class ConfigPanel extends JPanel {
             int v = Integer.parseInt(text);
             if(v <= 0){
                 throw new DOPOSoccerException("El valor debe ser un numero mayor que 0. Escribiste: " + text);
+            }
+            if(v > Game.MAX_MATCH_VALUE){
+                throw new DOPOSoccerException("El valor no puede ser mayor a " + Game.MAX_MATCH_VALUE + ". Escribiste: " + text);
             }
             return v;
         }catch(NumberFormatException ex){

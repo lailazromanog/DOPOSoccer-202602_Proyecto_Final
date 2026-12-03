@@ -19,10 +19,13 @@ public class MatchFactory {
      * @param rightGoal arco derecho de la cancha
      * @param score marcador del partido
      * @return el partido creado con ese tipo
-     * @throws DOPOSoccerException si el tipo de partido dado no corresponde a ningún tipo de partido disponible
+     * @throws DOPOSoccerException si el tipo de partido dado no corresponde a ningún tipo de partido disponible o si el valor del partido es menor que uno o mayor que el maximo permitido
      */
     public Match create(String matchType, int value, Player leftPlayer, Player rightPlayer,
                         Ball ball, Goal leftGoal, Goal rightGoal, Score score) throws DOPOSoccerException {
+        if (value < 1 || value > Game.MAX_MATCH_VALUE) {
+            throw new DOPOSoccerException("El valor del partido debe estar entre 1 y " + Game.MAX_MATCH_VALUE + ". Recibido: " + value);
+        }
         if (matchType.equals("time")) {
             Timer timer = new Timer(value * 60);              // value = minutos
             return new Time(leftPlayer, rightPlayer, ball, leftGoal, rightGoal, timer, score);

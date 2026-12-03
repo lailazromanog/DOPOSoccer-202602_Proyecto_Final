@@ -1,5 +1,5 @@
 package domain;
-
+ 
 /**
  * Creador de bots.
  *
@@ -8,7 +8,7 @@ package domain;
  *
  */
 public class BotFactory {
-
+ 
     /**
      * Crea el bot correspondiente al perfil de máquina elegido.
      * @param profile perfil de máquina del bot a crear
@@ -19,16 +19,19 @@ public class BotFactory {
         if (profile == null) {
             throw new DOPOSoccerException(DOPOSoccerException.NO_OPPONENT);
         }
-        if (profile.equals("stupid")) {
-            return new Stupid();
-        } else if (profile.equals("defensive")) {
-            return new Defensive();
-        } else if (profile.equals("expert")) {
-            return new Expert();
-        } else if (profile.equals("offensive")) {
-            return new Offensive();
-        } else {
+        if (profile.isEmpty()) {
             throw DOPOSoccerException.unknownBot(profile);
         }
+        // "stupid" -> clase domain.Stupid: el nombre del perfil es el nombre de la clase
+        String className = "domain." + java.lang.Character.toUpperCase(profile.charAt(0)) + profile.substring(1);
+        try {
+            Class<?> botClass = Class.forName(className);
+            if (Bot.class.isAssignableFrom(botClass)) {
+                return (Bot) botClass.getDeclaredConstructor().newInstance();
+            }
+        } catch (ReflectiveOperationException e) {
+            // no hay un bot con ese nombre: se informa abajo como perfil desconocido
+        }
+        throw DOPOSoccerException.unknownBot(profile);
     }
 }

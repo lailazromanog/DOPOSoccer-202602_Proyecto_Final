@@ -327,7 +327,7 @@ public abstract class Match implements Serializable{
             opponent.takeDamage(damage);
         } catch (DOPOSoccerException e) {
             // el daño sale del multiplicador, que siempre es mayor o igual a 1, asi que no deberia ocurrir
-            throw new IllegalStateException("Error interno al aplicar el dano de la patada: " + e.getMessage(), e);
+            throw new IllegalStateException("Error interno al aplicar el daño de la patada: " + e.getMessage(), e);
         }
     }
 

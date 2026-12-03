@@ -1,13 +1,13 @@
 package domain;
-
+ 
 /**
  * Creador de partidos.
  *
- * Unico lugar que sabe que tipos de partido existen (por tiempo, por goles, ...).
+ * Unico lugar que sabe que tipos de partido existen
  * Game le pide un Match segun el modo y no conoce las subclases concretas.
  */
 public class MatchFactory {
-
+ 
     /**
      * Crea el partido correspondiente al tipo de partido elegido.
      * @param matchType tipo de partido a crear, por tiempo o por goles
@@ -29,14 +29,22 @@ public class MatchFactory {
         if (matchType == null) {
             throw new DOPOSoccerException(DOPOSoccerException.NO_MATCH_TYPE);
         }
-        if (matchType.equals("time")) {
-            Timer timer = new Timer(value * 60);              // value = minutos
-            return new Time(leftPlayer, rightPlayer, ball, leftGoal, rightGoal, timer, score);
-        } else if (matchType.equals("goals")) {
-            Timer timer = new Timer(0);
-            return new Goals(leftPlayer, rightPlayer, ball, leftGoal, rightGoal, timer, score, value); // value = goles
-        } else {
+        if (matchType.isEmpty()) {
             throw DOPOSoccerException.unknownMatchType(matchType);
         }
+        // "time" -> clase domain.Time, "goals" -> clase domain.Goals
+        String className = "domain." + java.lang.Character.toUpperCase(matchType.charAt(0)) + matchType.substring(1);
+        try {
+            Class<?> matchClass = Class.forName(className);
+            if (Match.class.isAssignableFrom(matchClass)) {
+                // cada modo de juego decide qué significa value y cómo arma su cronómetro
+                return (Match) matchClass
+                        .getConstructor(Player.class, Player.class, Ball.class, Goal.class, Goal.class, Score.class, int.class)
+                        .newInstance(leftPlayer, rightPlayer, ball, leftGoal, rightGoal, score, value);
+            }
+        } catch (ReflectiveOperationException e) {
+            // no hay un modo de juego con ese nombre: se informa abajo como tipo desconocido
+        }
+        throw DOPOSoccerException.unknownMatchType(matchType);
     }
 }

@@ -1,5 +1,5 @@
 package domain;
-
+ 
 /**
  * Partido jugado por tiempo.
  * Dura un número de minutos predefinido y gana el jugador que tenga
@@ -9,7 +9,7 @@ package domain;
  */
 public class Time extends Match {
     private boolean goldenGoal;
-
+ 
     /**
      * Crea un partido por tiempo, con el cronómetro que define los
      * minutos de duración del partido.
@@ -25,7 +25,22 @@ public class Time extends Match {
         super(leftPlayer, rightPlayer, ball, leftGoal, rightGoal, timer, score);
         this.goldenGoal = false;
     }
-
+ 
+    /**
+     * Crea un partido por tiempo a partir de los minutos elegidos.
+     * Lo usa MatchFactory: cada modo de juego sabe cómo armar su cronómetro.
+     * @param leftPlayer jugador que defiende el lado izquierdo de la cancha
+     * @param rightPlayer jugador que defiende el lado derecho de la cancha
+     * @param ball balón del partido
+     * @param leftGoal arco izquierdo de la cancha
+     * @param rightGoal arco derecho de la cancha
+     * @param score marcador del partido
+     * @param minutes minutos de duración del partido
+     */
+    public Time(Player leftPlayer, Player rightPlayer, Ball ball, Goal leftGoal, Goal rightGoal, Score score, int minutes) {
+        this(leftPlayer, rightPlayer, ball, leftGoal, rightGoal, new Timer(minutes * 60), score);
+    }
+ 
     /**
      * Indica si el partido ya se decidió: al agotarse el tiempo
      * reglamentario con un marcador distinto, o durante la muerte
@@ -39,7 +54,7 @@ public class Time extends Match {
         if (timer.isTimeUp()){
             int goalsOne = score.getGoalsLeftPlayer();
             int goalsTwo = score.getGoalsRightPlayer();
-
+ 
             if (goalsOne != goalsTwo){
                 return true;
             } else {
@@ -47,18 +62,18 @@ public class Time extends Match {
                 return false;
             }
         }
-
+ 
         if(goldenGoal){
             int goalsOne = score.getGoalsLeftPlayer();
             int goalsTwo = score.getGoalsRightPlayer();
-
+ 
             return goalsOne != goalsTwo;
             
         }
-
+ 
         return false;
     }
-
+ 
     /**
      * Indica si el partido se encuentra en muerte súbita por haber
      * terminado el tiempo reglamentario con el marcador empatado.
@@ -68,3 +83,4 @@ public class Time extends Match {
         return goldenGoal;
     }
 }
+ 

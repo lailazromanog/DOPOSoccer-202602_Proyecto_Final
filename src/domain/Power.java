@@ -107,8 +107,8 @@ public abstract class Power implements Serializable{
         try {
             opponent.takeDamage(damage);
         } catch (DOPOSoccerException e) {
-            // el daño sale del dano base y del multiplicador, ambos positivos, asi que no deberia ocurrir el error
-            throw new IllegalStateException("Error interno al aplicar el dano del tiro de poder: " + e.getMessage(), e);
+            // el daño sale del daño base y del multiplicador, ambos positivos, asi que no deberia ocurrir el error
+            throw new IllegalStateException("Error interno al aplicar el daño del tiro de poder: " + e.getMessage(), e);
         }
 
         // el efecto lo define cada poder concreto

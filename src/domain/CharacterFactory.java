@@ -6,8 +6,8 @@ package domain;
  * Es el unico lugar que sabe que personajes existen y con que poder y apariencia.
  * Game no conoce los poderes concretos, le pide un Character a la fabrica.
  *
- * Variaciones protegidas: agregar un personaje nuevo = agregar una rama aqui
- * (y su subclase de Power). El resto del juego no cambia.
+ * Variaciones protegidas: agregar un personaje nuevo  es igual a agregar una rama aqui
+ * y su subclase de Power. El resto del juego no cambia.
  */
 public class CharacterFactory {
 
@@ -19,7 +19,7 @@ public class CharacterFactory {
      * @throws DOPOSoccerException si el país dado no corresponde a ningún personaje disponible
      */
     public Character create(String country) throws DOPOSoccerException {
-        if (country.equals("Camerun")) {
+        if (country.equals("Camerun") || country.equals("Camerún")) {
             return new Character("Camerun", "Camerun", new Lightning(), new Appereance("camerun"));
         } else if (country.equals("Nigeria")) {
             return new Character("Nigeria", "Nigeria", new Tornado(), new Appereance("nigeria"));
@@ -28,7 +28,7 @@ public class CharacterFactory {
         } else if (country.equals("Corea del Sur")) {
             return new Character("Corea del Sur", "Corea del Sur", new BlueAura(), new Appereance("corea"));
         } else {
-            throw new DOPOSoccerException("Pais no reconocido: " + country);
+            throw DOPOSoccerException.unknownCountry(country);
         }
     }
 }

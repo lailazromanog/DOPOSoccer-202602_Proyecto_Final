@@ -214,16 +214,19 @@ public class ProgressTest {
         assertEquals(0, progress.getPoints(Progress.LEFT));
     }
 
-    // Una partida guardada ya terminada no reparte puntos otra vez al abrirse
+    // Una partida ya terminada no se puede guardar, asi no reparte puntos otra vez
     @Test
-    public void testOpenedFinishedGameDoesNotAwardPointsAgain() throws Exception {
+    public void testFinishedGameCannotBeSavedAgain() throws Exception {
         Game game = progress.newGame("time", 1, "Camerun", "Nigeria", "human");
         game.finishMatch();   // reparte 25 y 25
         File file = File.createTempFile("partida", ".dat");
         file.deleteOnExit();
-        game.saveTo(file);
-        Game opened = progress.openGame(file);
-        opened.finishMatch();
+        try {
+            game.saveTo(file);
+            fail("Debio lanzar excepcion por guardar una partida terminada");
+        } catch (DOPOSoccerException e) {
+            assertEquals(DOPOSoccerException.FINISHED_GAME_SAVE, e.getMessage());
+        }
         assertEquals(25, progress.getPoints(Progress.LEFT));
         assertEquals(25, progress.getPoints(Progress.RIGHT));
     }

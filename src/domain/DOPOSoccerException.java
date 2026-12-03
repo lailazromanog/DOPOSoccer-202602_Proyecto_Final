@@ -16,8 +16,6 @@ public class DOPOSoccerException extends Exception {
     // El personaje no tiene país. 
     public static final String EMPTY_COUNTRY = "El país del personaje no puede estar vacío.";
 
-    // No se eligió país para crear el personaje. 
-    public static final String NO_COUNTRY = "Debes elegir un país para cada personaje.";
 
     // No se eligió el tipo de partido ya sea por tiempo o por goles 
     public static final String NO_MATCH_TYPE = "Debes elegir el tipo de partido: por tiempo o por goles.";
@@ -42,6 +40,15 @@ public class DOPOSoccerException extends Exception {
 
     // El valor escrito no es un número entero. 
     public static final String MATCH_VALUE_NOT_NUMBER = "El valor debe ser un número entero válido.";
+
+    // Se quiere guardar una partida que ya terminó
+    public static final String FINISHED_GAME_SAVE = "No se puede guardar una partida que ya terminó.";
+
+    // Se quiere abrir una partida que ya terminó
+    public static final String FINISHED_GAME_OPEN = "Esa partida ya terminó y no se puede continuar. Elige una partida guardada antes del final.";
+
+    // Se quiere guardar la partida encima del archivo del progreso
+    public static final String PROGRESS_FILE_SAVE = "No puedes guardar la partida en progreso.dat: ese archivo guarda los puntos y niveles de los jugadores. Usa otro nombre.";
 
 
     /**

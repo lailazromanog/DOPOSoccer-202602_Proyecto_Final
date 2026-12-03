@@ -38,7 +38,7 @@ public class Progress {
     public static final int RIGHT = 2; //--> extensibilidad
 
     //Archivo donde se guarda el progreso entre ejecuciones del juego
-    private static final String FILE = "progreso.dat";
+    public static final String FILE = "progreso.dat";
 
     private ProfileStore store;
 
@@ -142,10 +142,13 @@ public class Progress {
      * sus puntos se sumen a ese progreso.
      * @param file archivo del que se quiere abrir el partido
      * @return el partido reconstruido, listo para continuar
-     * @throws DOPOSoccerException si el archivo no contiene un partido válido o no se puede leer
+     * @throws DOPOSoccerException si el archivo no contiene un partido válido, no se puede leer o el partido ya terminó
      */
     public Game openGame(File file) throws DOPOSoccerException{
         Game game = Game.openFrom(file);
+        if (game.isFinished()) {
+            throw new DOPOSoccerException(DOPOSoccerException.FINISHED_GAME_OPEN);
+        }
         game.attachProfiles(store.getLeft(), store.getRight());
         return game;
     }

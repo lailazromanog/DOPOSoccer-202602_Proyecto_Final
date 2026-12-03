@@ -817,9 +817,12 @@ public class Game implements Serializable{
     /**
      * Guarda este partido en el archivo dado.
      * @param file archivo donde se va a guardar el partido
-     * @throws DOPOSoccerException si ocurre un error al guardar el partido
+     * @throws DOPOSoccerException si el partido ya terminó o si ocurre un error al guardar el partido
      */
     public void saveTo(File file) throws DOPOSoccerException {
+        if (finished) {
+            throw new DOPOSoccerException(DOPOSoccerException.FINISHED_GAME_SAVE);
+        }
         GamePersistence persistence = new GamePersistence();
         persistence.save(this, file);
     }

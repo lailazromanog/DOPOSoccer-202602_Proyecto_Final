@@ -30,6 +30,9 @@ public class GamePersistence {
         if (file == null) {
             throw new DOPOSoccerException(DOPOSoccerException.NO_FILE_TO_SAVE);
         }
+        if (file.getName().equals(Progress.FILE)) {
+            throw new DOPOSoccerException(DOPOSoccerException.PROGRESS_FILE_SAVE);
+        }
         try {
             ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(file));
             oos.writeObject(game);

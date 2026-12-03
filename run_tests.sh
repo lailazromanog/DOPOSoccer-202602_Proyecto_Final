@@ -27,7 +27,7 @@ echo "Carpeta build lista."
 # --- 2. Compilar solo el codigo fuente principal (sin tests ni presentacion aun) ---
 echo ""
 echo "Compilando dominio y presentacion..."
-javac --release 8 -d build \
+javac --release 8 -encoding UTF-8 -d build \
       -cp "lib/junit-4.13.2.jar${SEP}lib/hamcrest-core-1.3.jar${SEP}src" \
       src/domain/*.java src/presentation/*.java
 
@@ -40,7 +40,7 @@ echo -e "${VERDE}Compilacion principal exitosa.${RESET}"
 # --- 3. Compilar los tests (necesitan el codigo principal ya compilado) ---
 echo ""
 echo "Compilando tests..."
-javac --release 8 -d build \
+javac --release 8 -encoding UTF-8 -d build \
       -cp "lib/junit-4.13.2.jar${SEP}lib/hamcrest-core-1.3.jar${SEP}src${SEP}build" \
       test/*.java
 
@@ -57,7 +57,7 @@ echo "Corriendo tests con JaCoCo..."
 java -javaagent:lib/jacocoagent.jar=destfile=jacoco.exec \
      -cp "build${SEP}lib/junit-4.13.2.jar${SEP}lib/hamcrest-core-1.3.jar" \
      org.junit.runner.JUnitCore \
-     DOPOSoccerTest PowerTest FactoryTest ProfileTest PersistenceTest ProgressTest ProgressPersistenceTest HealthTest
+     DOPOSoccerTest PowerTest FactoryTest ProfileTest PersistenceTest ProgressTest ProgressPersistenceTest HealthTest ExceptionTest
 
 RESULTADO=$?
 echo ""

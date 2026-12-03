@@ -84,7 +84,7 @@ public class DOPOSoccerTest {
 
     // Con el efecto inconsciente (Tornado) el jugador tampoco puede patear
     @Test
-    public void testPlayerCannotKickWhenUnconscious() {getClass
+    public void testPlayerCannotKickWhenUnconscious() {
         player.applyEffect("unconscious", 3.0);
         assertFalse(player.canKick());
         Ball ball = new Ball();

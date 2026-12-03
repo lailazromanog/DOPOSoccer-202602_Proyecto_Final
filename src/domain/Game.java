@@ -29,6 +29,7 @@ public class Game implements Serializable{
     public static final int RIGHT_POST = 697;
     public static final int GOAL_TOP = 295;
     public static final int GOAL_BOTTOM = 417;
+    public static final int MAX_MATCH_VALUE = 30;   // maximo de minutos o de goles que se puede elegir para un partido
 
     // Constantes internas (fisica); solo las usa Game.
     private static final int PLAYER_GROUND = 348;
@@ -136,7 +137,7 @@ public class Game implements Serializable{
      * Patea con el jugador izquierdo, si no está aturdido ni incosciente.
      */
     public void kickLeftPlayer(){
-        if (leftPlayer.canKick()) tryKick(leftPlayer, leftPlayer, 1);
+        if (leftPlayer.canKick()) tryKick(leftPlayer, rightPlayer, 1);
     }
 
     /**
@@ -171,7 +172,7 @@ public class Game implements Serializable{
      * Patea con el jugador derecho, si es humano y no está aturdido ni inconsciente.
      */
     public void kickRightPlayer(){
-        if (!vsMachine && !rightPlayer.canKick()) tryKick(rightPlayer, leftPlayer, -1);
+        if (!vsMachine && rightPlayer.canKick()) tryKick(rightPlayer, leftPlayer, -1);
     }
 
     /**

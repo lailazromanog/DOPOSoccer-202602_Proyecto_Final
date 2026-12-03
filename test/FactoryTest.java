@@ -219,4 +219,71 @@ public class FactoryTest {
 
         assertTrue("Se esperaba DOPOSoccerException para un tipo invalido", lanzoExcepcion);
     }
+
+    // Un valor mayor que el maximo debe lanzar DOPOSoccerException, tanto por tiempo como por goles
+    @Test
+    public void testMatchFactoryThrowsOnValueAboveMaximum() {
+        MatchFactory factory = new MatchFactory();
+        Goal leftGoal  = new Goal(0, 0);
+        Goal rightGoal = new Goal(800, 0);
+        String[] types = {"time", "goals"};
+
+        for (int i = 0; i < types.length; i++) {
+            boolean lanzoExcepcion = false;
+            try {
+                factory.create(types[i], Game.MAX_MATCH_VALUE + 1, leftPlayer, rightPlayer, ball, leftGoal, rightGoal, score);
+            } catch (DOPOSoccerException e) {
+                lanzoExcepcion = true;
+                // El mensaje debe mencionar el maximo permitido
+                assertTrue(e.getMessage().contains(String.valueOf(Game.MAX_MATCH_VALUE)));
+            }
+            assertTrue("Se esperaba DOPOSoccerException para el tipo " + types[i], lanzoExcepcion);
+        }
+    }
+
+    // Un valor enorme, que desbordaria el calculo de segundos, tambien debe rechazarse
+    @Test
+    public void testMatchFactoryThrowsOnOverflowingValue() {
+        MatchFactory factory = new MatchFactory();
+        Goal leftGoal  = new Goal(0, 0);
+        Goal rightGoal = new Goal(800, 0);
+        boolean lanzoExcepcion = false;
+
+        try {
+            factory.create("time", 50000000, leftPlayer, rightPlayer, ball, leftGoal, rightGoal, score);
+        } catch (DOPOSoccerException e) {
+            lanzoExcepcion = true;
+        }
+
+        assertTrue("Se esperaba DOPOSoccerException para un valor que desborda", lanzoExcepcion);
+    }
+
+    // Un valor menor que uno debe lanzar DOPOSoccerException
+    @Test
+    public void testMatchFactoryThrowsOnValueBelowOne() {
+        MatchFactory factory = new MatchFactory();
+        Goal leftGoal  = new Goal(0, 0);
+        Goal rightGoal = new Goal(800, 0);
+        boolean lanzoExcepcion = false;
+
+        try {
+            factory.create("goals", 0, leftPlayer, rightPlayer, ball, leftGoal, rightGoal, score);
+        } catch (DOPOSoccerException e) {
+            lanzoExcepcion = true;
+        }
+
+        assertTrue("Se esperaba DOPOSoccerException para el valor cero", lanzoExcepcion);
+    }
+
+    // El valor maximo exacto si debe permitirse
+    @Test
+    public void testMatchFactoryAcceptsMaximumValue() throws DOPOSoccerException {
+        MatchFactory factory = new MatchFactory();
+        Goal leftGoal  = new Goal(0, 0);
+        Goal rightGoal = new Goal(800, 0);
+
+        Match partido = factory.create("time", Game.MAX_MATCH_VALUE, leftPlayer, rightPlayer, ball, leftGoal, rightGoal, score);
+
+        assertNotNull(partido);
+    }
 }

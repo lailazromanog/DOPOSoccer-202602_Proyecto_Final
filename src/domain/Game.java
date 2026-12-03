@@ -136,7 +136,7 @@ public class Game implements Serializable{
      * Patea con el jugador izquierdo, si no está aturdido ni incosciente.
      */
     public void kickLeftPlayer(){
-        if (leftPlayer.canKick()) tryKick(leftPlayer, leftPlayer, 1);
+        if (leftPlayer.canKick()) tryKick(leftPlayer, rightPlayer, 1);
     }
 
     /**
@@ -171,7 +171,7 @@ public class Game implements Serializable{
      * Patea con el jugador derecho, si es humano y no está aturdido ni inconsciente.
      */
     public void kickRightPlayer(){
-        if (!vsMachine && !rightPlayer.canKick()) tryKick(rightPlayer, leftPlayer, -1);
+        if (!vsMachine && rightPlayer.canKick()) tryKick(rightPlayer, leftPlayer, -1);
     }
 
     /**

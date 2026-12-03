@@ -265,7 +265,7 @@ public class Player implements Serializable{
 
     public void takeDamage(double damage) throws DOPOSoccerException{
         if (damage < 0){
-            throw new DOPOSoccerException("El dano recibido no puede ser negativo. Valor recibido: " + damage + ".");
+            throw DOPOSoccerException.negativeDamage(damage);
         }
         //cuando esta aturdido no se reinicia con otro golpe
         if (stunned){
@@ -399,7 +399,7 @@ public class Player implements Serializable{
      */
     private void checkLevel(String stat, int level) throws DOPOSoccerException{
         if (level < Profile.MIN_LEVEL || level > Profile.MAX_LEVEL) {
-            throw new DOPOSoccerException("Nivel invalido para la estadistica '" + stat + "': " + level + ". Debe estar entre " + Profile.MIN_LEVEL + " y " + Profile.MAX_LEVEL + ".");
+            throw DOPOSoccerException.invalidLevel(stat, level, Profile.MIN_LEVEL, Profile.MAX_LEVEL);
         }
     }
 
@@ -456,7 +456,7 @@ public class Player implements Serializable{
             survival++;
             health = getMaxHealth();
         } else {
-            throw new DOPOSoccerException("Estadistica desconocida para el jugador: '" + stat + "'. Las validas son speed, kick, jump y survival.");
+            throw DOPOSoccerException.unknownStat(stat);
         }
     }
 
@@ -467,7 +467,7 @@ public class Player implements Serializable{
      */
     public void addPoints(int amount) throws DOPOSoccerException{
         if (amount < 0) {
-            throw new DOPOSoccerException("No se pueden sumar puntos negativos al jugador. Cantidad recibida: " + amount + ".");
+            throw DOPOSoccerException.negativePoints("al jugador", amount);
         }
         this.points += amount;
     }

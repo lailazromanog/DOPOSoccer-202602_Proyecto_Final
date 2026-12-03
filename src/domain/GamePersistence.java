@@ -21,15 +21,21 @@ public class GamePersistence {
      * objeto completo del partido.
      * @param game partido que se quiere guardar
      * @param file archivo donde se va a guardar el partido
-     * @throws DOPOSoccerException si ocurre un error al escribir el archivo
+     * @throws DOPOSoccerException si no hay partida, si no se eligió archivo o si ocurre un error al escribir el archivo
      */
     public void save(Game game, File file) throws DOPOSoccerException {
+        if (game == null) {
+            throw new DOPOSoccerException(DOPOSoccerException.NO_GAME_TO_SAVE);
+        }
+        if (file == null) {
+            throw new DOPOSoccerException(DOPOSoccerException.NO_FILE_TO_SAVE);
+        }
         try {
             ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(file));
             oos.writeObject(game);
             oos.close();
         } catch (IOException e) {
-            throw new DOPOSoccerException("No se pudo guardar la partida: " + e.getMessage());
+            throw DOPOSoccerException.gameNotSaved(e.getMessage());
         }
     }
 
@@ -46,24 +52,22 @@ public class GamePersistence {
      */
     public Game open(File file) throws DOPOSoccerException {
         if (file == null || !file.isFile()) {
-            throw new DOPOSoccerException("No se encontro el archivo de la partida: " + file);
+            throw DOPOSoccerException.gameFileNotFound(file);
         }
         ObjectInputStream ois = null;
         try {
             ois = new ObjectInputStream(new FileInputStream(file));
             Object content = ois.readObject();
             if (!(content instanceof Game)) {
-                throw new DOPOSoccerException("El archivo " + file.getName()
-                        + " no es una partida de DOPOSoccer. Elige un archivo guardado con la tecla G durante un partido.");
+                throw DOPOSoccerException.notAGame(file.getName());
             }
             return (Game) content;
         } catch (StreamCorruptedException e) {
-            throw new DOPOSoccerException("El archivo " + file.getName()
-                    + " no es una partida de DOPOSoccer o esta danado.");
+            throw DOPOSoccerException.damagedGameFile(file.getName());
         } catch (IOException e) {
-            throw new DOPOSoccerException("No se pudo abrir la partida: " + e.getMessage());
+            throw DOPOSoccerException.gameNotOpened(e.getMessage());
         } catch (ClassNotFoundException e) {
-            throw new DOPOSoccerException("El archivo no es una partida valida: " + e.getMessage());
+            throw DOPOSoccerException.invalidGameFile(e.getMessage());
         } finally {
             closeQuietly(ois);
         }

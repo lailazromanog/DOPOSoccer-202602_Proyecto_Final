@@ -1,7 +1,7 @@
 package domain;
 
 /**
- * Creador de bots (patron Creador / Fabricacion Pura).
+ * Creador de bots.
  *
  * Unico lugar que sabe que perfiles de maquina existen y que bot usa cada uno.
  * Game le pide un bot segun el perfil y no conoce las subclases concretas.
@@ -16,6 +16,9 @@ public class BotFactory {
      * @throws DOPOSoccerException si el perfil dado no corresponde a ningún perfil de máquina disponible
      */
     public Bot create(String profile) throws DOPOSoccerException {
+        if (profile == null) {
+            throw new DOPOSoccerException(DOPOSoccerException.NO_OPPONENT);
+        }
         if (profile.equals("stupid")) {
             return new Stupid();
         } else if (profile.equals("defensive")) {
@@ -25,7 +28,7 @@ public class BotFactory {
         } else if (profile.equals("offensive")) {
             return new Offensive();
         } else {
-            throw new DOPOSoccerException("Perfil de maquina no reconocido: " + profile);
+            throw DOPOSoccerException.unknownBot(profile);
         }
     }
 }

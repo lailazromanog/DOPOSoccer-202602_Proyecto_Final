@@ -69,6 +69,12 @@ public class Game implements Serializable{
      * @throws DOPOSoccerException si el país de alguno de los personajes, el perfil de la máquina o el tipo de partido no son reconocidos
      */
     public Game(String matchType, int value, String country1, String country2, String opponent, Profile leftProfile, Profile rightProfile) throws DOPOSoccerException {
+        if (opponent == null) {
+            throw new DOPOSoccerException(DOPOSoccerException.NO_OPPONENT);
+        }
+        if (leftProfile == null || rightProfile == null) {
+            throw new DOPOSoccerException(DOPOSoccerException.PROFILES_REQUIRED);
+        }
         characterFactory = new CharacterFactory();
         matchFactory = new MatchFactory();
         botFactory = new BotFactory();
@@ -831,7 +837,7 @@ public class Game implements Serializable{
      */
     public void attachProfiles(Profile leftProfile, Profile rightProfile) throws DOPOSoccerException {
         if (leftProfile == null || rightProfile == null) {
-            throw new DOPOSoccerException("Los perfiles de ambos jugadores son obligatorios para asociarlos al partido.");
+            throw new DOPOSoccerException(DOPOSoccerException.PROFILES_REQUIRED);
         }
         this.leftProfile = leftProfile;
         this.rightProfile = rightProfile;

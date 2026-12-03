@@ -26,7 +26,7 @@ import javax.swing.Timer;
 /**
  * Pantalla de la cancha.
  *
- * Ahora SOLO se encarga de: dibujar, leer el teclado y marcar el ritmo (el
+ * Solo se encarga de: dibujar, leer el teclado y marcar el ritmo (el
  * reloj). Toda la logica y la fisica estan en la fachada del dominio (Game):
  * por eso esta clase unicamente importa Game y le pide ordenes y datos.
  */
@@ -739,7 +739,7 @@ public class FieldPanel extends JPanel {
      * @return el nombre del país del personaje, o la clave si no se reconoce
      */
     private String countryName(String sprite){
-        if(sprite.equals("camerun")) return "Camerun";
+        if(sprite.equals("camerun")) return "Camerún";
         if(sprite.equals("nigeria")) return "Nigeria";
         if(sprite.equals("usa")) return "Estados Unidos";
         if(sprite.equals("corea")) return "Corea del Sur";

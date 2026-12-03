@@ -58,7 +58,7 @@ public class ShopPanel extends JPanel {
                 BorderFactory.createLineBorder(new Color(0xF28C28), 3, true),
                 BorderFactory.createEmptyBorder(20, 32, 20, 32)));
 
-        card.add(label("Mejorar estadisticas", new Font("Arial", Font.BOLD, 26), Color.WHITE));
+        card.add(label("Mejorar estadísticas", new Font("Arial", Font.BOLD, 26), Color.WHITE));
         card.add(Box.createVerticalStrut(4));
         card.add(label("Cada nivel suma 10% sobre la base. Precio: 500, 1000, 2000...  Ganas 100 pts por victoria y 25 por derrota.",
                 new Font("Arial", Font.PLAIN, 12), new Color(0xbcd4df)));
@@ -110,14 +110,14 @@ public class ShopPanel extends JPanel {
         try {
             col.add(label(name + "     " + progress.getPoints(player) + " pts", new Font("Arial", Font.BOLD, 18), Color.WHITE));
             col.add(Box.createVerticalStrut(12));
-            col.add(statRow(player, "speed", "SPEED", "Velocidad +" + progress.getSpeedBonusPercent(player) + "%"));
+            col.add(statRow(player, "speed", "VELOCIDAD", "Velocidad +" + progress.getSpeedBonusPercent(player) + "%"));
             col.add(Box.createVerticalStrut(8));
-            col.add(statRow(player, "kick", "KICK", "Dano de patada: " + Math.round(progress.getKickDamage(player))
+            col.add(statRow(player, "kick", "PATADA", "Daño de patada: " + Math.round(progress.getKickDamage(player))
                     + "  (x" + String.format("%.1f", progress.getKickMultiplier(player)) + ")"));
             col.add(Box.createVerticalStrut(8));
-            col.add(statRow(player, "jump", "JUMP", "Salto +" + progress.getJumpBonusPercent(player) + "%"));
+            col.add(statRow(player, "jump", "SALTO", "Salto +" + progress.getJumpBonusPercent(player) + "%"));
             col.add(Box.createVerticalStrut(8));
-            col.add(statRow(player, "survival", "SURVIVAL", "Vida maxima: " + Math.round(progress.getMaxHealth(player))));
+            col.add(statRow(player, "survival", "SUPERVIVENCIA", "Vida máxima: " + Math.round(progress.getMaxHealth(player))));
         } catch (DOPOSoccerException ex) {
             // el jugador y las estadisticas son constantes validas, asi que esto no deberia ocurrir
             GameLogger.error("No se pudo armar la columna de la tienda de " + name, ex);
@@ -155,7 +155,7 @@ public class ShopPanel extends JPanel {
         // pero el progreso declara checked exception, asi que hay que capturarla
         try {
             if (progress.isMax(player, stat)) {
-                btn.setText("MAXIMO");
+                btn.setText("MÁXIMO");
                 btn.setEnabled(false);
             } else if (progress.canUpgrade(player, stat)) {
                 btn.setText("MEJORAR - " + progress.getUpgradeCost(player, stat));
@@ -182,8 +182,8 @@ public class ShopPanel extends JPanel {
                 try {
                     int cost = progress.getUpgradeCost(player, stat);
                     int option = JOptionPane.showConfirmDialog(ShopPanel.this,
-                            "Gastar " + cost + " pts para subir " + statName + " al nivel " + (progress.getLevel(player, stat) + 1) + "?",
-                            "Mejorar estadistica", JOptionPane.YES_NO_OPTION);
+                            "¿Gastar " + cost + " pts para subir " + statName + " al nivel " + (progress.getLevel(player, stat) + 1) + "?",
+                            "Mejorar estadística", JOptionPane.YES_NO_OPTION);
                     if (option == JOptionPane.YES_OPTION) {
                         progress.upgrade(player, stat);
                         progress.save();   // guarda la mejora en disco

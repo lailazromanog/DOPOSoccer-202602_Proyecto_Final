@@ -27,16 +27,16 @@ public class Character implements Serializable{
      */
     public Character(String name, String country, Power power, Appereance appereance) throws DOPOSoccerException {
         if (name == null || name.trim().isEmpty()) {
-            throw new DOPOSoccerException("El nombre del personaje no puede estar vacio.");
+            throw new DOPOSoccerException(DOPOSoccerException.EMPTY_NAME);
         }
         if (country == null || country.trim().isEmpty()) {
-            throw new DOPOSoccerException("El pais del personaje no puede estar vacio.");
+            throw new DOPOSoccerException(DOPOSoccerException.EMPTY_COUNTRY);
         }
         if (power == null) {
-            throw new DOPOSoccerException("El personaje '" + name + "' debe tener un poder asignado.");
+            throw DOPOSoccerException.noPower(name);
         }
         if (appereance == null) {
-            throw new DOPOSoccerException("El personaje '" + name + "' debe tener una apariencia asignada.");
+            throw DOPOSoccerException.noAppearance(name);
         }
         this.name = name;
         this.country = country;

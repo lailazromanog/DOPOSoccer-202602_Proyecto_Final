@@ -3,7 +3,7 @@ package domain;
 import java.io.Serializable;
 
 /**
- * Progreso persistente de un jugador (J1 o J2): puntos acumulados y niveles de
+ * Progreso persistente de un jugador: puntos acumulados y niveles de
  * estadisticas. Se conserva entre partidos; las estadisticas aplican a cualquier
  * personaje que el jugador elija.
  *
@@ -149,7 +149,7 @@ public class Profile implements Serializable {
      */
     public void addPoints(int amount) throws DOPOSoccerException{
         if (amount < 0){
-            throw new DOPOSoccerException("No se pueden sumar puntos negativos al perfil. Cantidad recibida: " + amount + ".");
+            throw DOPOSoccerException.negativePoints("al perfil", amount);
         }
         points += amount;
     }
@@ -162,7 +162,7 @@ public class Profile implements Serializable {
      */
     private int levelOf(String stat) throws DOPOSoccerException {
         if (stat == null){
-            throw new DOPOSoccerException("El nombre de la estadistica no puede ser nulo o no existe. Las estadisticas existentes son: speed, jump, kick o survival");
+            throw new DOPOSoccerException(DOPOSoccerException.NULL_STAT);
         }
         if (stat.equals("speed")) {
             return speed;
@@ -173,7 +173,7 @@ public class Profile implements Serializable {
         } else if (stat.equals("survival")) {
             return survival;
         } else {
-            throw new DOPOSoccerException("Estadistica desconocida: '" + stat + "'. Las validas son speed, kick, jump y survival.");
+            throw DOPOSoccerException.unknownStat(stat);
         }
     }
 
@@ -228,7 +228,7 @@ public class Profile implements Serializable {
         }
         int cost = upgradeCost(stat);
         if (points < cost){
-            throw new DOPOSoccerException("Puntos insuficientes para mejorar '" + stat + "'. Cuesta " + cost + " puntos y tienes " + points + ". Faltan "+ (cost-points)+ ".");
+            throw DOPOSoccerException.notEnoughPoints(stat, cost, points);
         }
         points -= cost;
         if (stat.equals("speed")) {
@@ -240,7 +240,7 @@ public class Profile implements Serializable {
         } else if (stat.equals("survival")) {
             survival++;
         } else {
-            throw new DOPOSoccerException("Estadistica desconocida: '" + stat + "'. Las validas son speed, kick, jump y survival.");
+            throw DOPOSoccerException.unknownStat(stat);
         }
     }
 }

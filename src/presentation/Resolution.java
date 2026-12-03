@@ -8,7 +8,7 @@ package presentation;
  * aqui; ConfigPanel y el resto NO cambian.
  */
 public enum Resolution {
-    SMALL("Pequena (640x375)", 640, 375),
+    SMALL("Pequeña (640x375)", 640, 375),
     MEDIUM("Mediana (769x450)", 769, 450),
     LARGE("Grande (1024x600)", 1024, 600);
 

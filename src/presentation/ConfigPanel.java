@@ -97,7 +97,7 @@ public class ConfigPanel extends JPanel {
                 BorderFactory.createLineBorder(new Color(0xF28C28), 3, true),
                 BorderFactory.createEmptyBorder(26, 48, 26, 48)));
 
-        JLabel subtitle = label("Configuracion del partido", new Font("Arial", Font.BOLD, 26), Color.WHITE);
+        JLabel subtitle = label("Configuración del partido", new Font("Arial", Font.BOLD, 26), Color.WHITE);
 
         //tipo de partido
         byTimeOption = radio("Por tiempo", true);
@@ -118,7 +118,7 @@ public class ConfigPanel extends JPanel {
         resolutionBox.setMaximumSize(new Dimension(220, 32));
         resolutionBox.setAlignmentX(Component.CENTER_ALIGNMENT);
         
-        String[] opponents = {"Humano", "Torpe (facil)", "Ofensiva (media)", "Defensiva (media)", "Experta (dificil)"};
+        String[] opponents = {"Humano", "Torpe (fácil)", "Ofensiva (media)", "Defensiva (media)", "Experta (difícil)"};
         opponentBox = new JComboBox<>(opponents);
         opponentBox.setSelectedIndex(0); // humano por defecto
         opponentBox.setMaximumSize(new Dimension(220, 32));
@@ -137,7 +137,7 @@ public class ConfigPanel extends JPanel {
         openButton.setPreferredSize(new Dimension(220, 40));
         openButton.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        shopButton = new RoundedButton("Mejorar estadisticas", new Color(0x3a4a57));
+        shopButton = new RoundedButton("Mejorar estadísticas", new Color(0x3a4a57));
         shopButton.setFont(new Font("Arial", Font.BOLD, 16));
         shopButton.setMaximumSize(new Dimension(220, 40));
         shopButton.setPreferredSize(new Dimension(220, 40));
@@ -154,7 +154,7 @@ public class ConfigPanel extends JPanel {
         card.add(Box.createVerticalStrut(6));
         card.add(valueField);
         card.add(Box.createVerticalStrut(16));
-        card.add(label("Resolucion:", new Font("Arial", Font.PLAIN, 14), new Color(0xbcd4df)));
+        card.add(label("Resolución:", new Font("Arial", Font.PLAIN, 14), new Color(0xbcd4df)));
         card.add(resolutionBox);
         card.add(Box.createVerticalStrut(12));
         card.add(label("Rival:", new Font("Arial", Font.PLAIN, 14), new Color(0xbcd4df)));
@@ -291,17 +291,20 @@ public class ConfigPanel extends JPanel {
      */
     private int readValue() throws DOPOSoccerException{
         String text = valueField.getText().trim();
+        if(text.isEmpty()){
+            throw new DOPOSoccerException(DOPOSoccerException.EMPTY_MATCH_VALUE);
+        }
         try{
             int v = Integer.parseInt(text);
             if(v <= 0){
-                throw new DOPOSoccerException("El valor debe ser un numero mayor que 0. Escribiste: " + text);
+                throw DOPOSoccerException.matchValueTooSmall(text);
             }
             if(v > Game.MAX_MATCH_VALUE){
-                throw new DOPOSoccerException("El valor no puede ser mayor a " + Game.MAX_MATCH_VALUE + ". Escribiste: " + text);
+                throw DOPOSoccerException.matchValueTooBig(text, Game.MAX_MATCH_VALUE);
             }
             return v;
         }catch(NumberFormatException ex){
-            throw new DOPOSoccerException("El valor debe ser un numero entero valido.");
+            throw new DOPOSoccerException(DOPOSoccerException.MATCH_VALUE_NOT_NUMBER);
         }
     }
 

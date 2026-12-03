@@ -66,7 +66,7 @@ public class Progress {
                 oos.close();
             }
         } catch (IOException e) {
-            throw new DOPOSoccerException("No se pudo guardar el progreso: " + e.getMessage());
+            throw DOPOSoccerException.progressNotSaved(e.getMessage());
         }
     }
 
@@ -118,7 +118,7 @@ public class Progress {
         } else if (player == RIGHT) {
             return store.getRight();
         } else {
-            throw new DOPOSoccerException("Numero de jugador invalido: " + player + ". Los validos son: " + LEFT + " para el juador izquierdo y " + RIGHT + " para el derecho.");
+            throw DOPOSoccerException.invalidPlayer(player, LEFT, RIGHT);
         }
     }
 

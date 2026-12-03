@@ -110,13 +110,13 @@ public class Ball implements Serializable {
             positionX = 0;
             bounceX();
             velocityX *= WALL_BOUNCE;
-            straightFlight = false;         // paredes:si venia en vuelo recto, al rebotar vuelve al vuelo normal
+            straightFlight = false;         // paredes, si venia en vuelo recto, al rebotar vuelve al vuelo normal
         }
         if (positionX > width - diameter) {
             positionX = width - diameter;
             bounceX();
             velocityX *= WALL_BOUNCE;
-            straightFlight = false;         //paredes: si venia en vuelo recto, al rebotar vuelve al vuelo normal
+            straightFlight = false;         //pared, si venia en vuelo recto, al rebotar vuelve al vuelo normal
         }
         // friccion horizontal: si va muy lento, se para
         if (Math.abs(velocityX) < MIN_SPEED) {

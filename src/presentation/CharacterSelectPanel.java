@@ -92,7 +92,7 @@ public class CharacterSelectPanel extends JPanel{
 
         JLabel title = label("Elige tu personaje", new Font("Arial", Font.BOLD, 26), Color.WHITE);
 
-        String[] paises = {"Corea del Sur", "Camerun", "Nigeria", "Estados Unidos"};
+        String[] paises = {"Corea del Sur", "Camerún", "Nigeria", "Estados Unidos"};
         leftCharacter = new JComboBox<>(paises);
         leftCharacter.setMaximumSize(new Dimension(220, 32));
         leftCharacter.setAlignmentX(Component.CENTER_ALIGNMENT);

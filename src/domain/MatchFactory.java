@@ -24,7 +24,10 @@ public class MatchFactory {
     public Match create(String matchType, int value, Player leftPlayer, Player rightPlayer,
                         Ball ball, Goal leftGoal, Goal rightGoal, Score score) throws DOPOSoccerException {
         if (value < 1 || value > Game.MAX_MATCH_VALUE) {
-            throw new DOPOSoccerException("El valor del partido debe estar entre 1 y " + Game.MAX_MATCH_VALUE + ". Recibido: " + value);
+            throw DOPOSoccerException.matchValueOutOfRange(value, Game.MAX_MATCH_VALUE);
+        }
+        if (matchType == null) {
+            throw new DOPOSoccerException(DOPOSoccerException.NO_MATCH_TYPE);
         }
         if (matchType.equals("time")) {
             Timer timer = new Timer(value * 60);              // value = minutos
@@ -33,7 +36,7 @@ public class MatchFactory {
             Timer timer = new Timer(0);
             return new Goals(leftPlayer, rightPlayer, ball, leftGoal, rightGoal, timer, score, value); // value = goles
         } else {
-            throw new DOPOSoccerException("Tipo de partido no reconocido: " + matchType);
+            throw DOPOSoccerException.unknownMatchType(matchType);
         }
     }
 }
